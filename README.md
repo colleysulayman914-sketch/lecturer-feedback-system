@@ -164,15 +164,17 @@ Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 
 The frontend is the static `public/` folder. [`public/vercel.json`](public/vercel.json) rewrites `/api/*` to the Render URL, so the browser talks to a single HTTPS origin (no CORS setup needed). It also sets the security headers.
 
+1. In Vercel, import the GitHub repo.
+2. In **Project Settings → Build and Deployment**, set **Root Directory** to `public`. This matters: at the repo root, Vercel ignores `public/vercel.json` and detects the Express API, so `/api` returns 404.
+3. Leave the framework preset as **Other** with no build command. Every push to `main` then deploys automatically.
+
+To deploy by hand from the CLI instead:
+
 ```bash
-npm i -g vercel
-vercel login
 cd public
-vercel build --prod             # applies vercel.json (rewrites + headers) into .vercel/output
+vercel build --prod
 vercel deploy --prebuilt --prod
 ```
-
-Deploy from the `public` folder, not the repo root: at the root, Vercel detects Express and `render.yaml` and tries to run the API itself. Use `--prebuilt`, because a plain remote build skipped the `vercel.json` rewrites.
 
 ### Alternative: Netlify
 
