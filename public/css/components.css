@@ -547,6 +547,69 @@ textarea.c-input {
   font-size: var(--text-sm);
 }
 
+/* ========== #ROLES (landing: who does what) ========== */
+
+.c-roles {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-role {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.c-role--dark {
+  background: var(--color-navy-900);
+  border-color: var(--color-navy-900);
+  color: #fff;
+}
+
+.c-role__head {
+  display: grid;
+  min-width: 0;
+}
+
+.c-role__label {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.c-role__title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.c-role__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.c-role--dark .c-role__label,
+.c-role--dark .c-role__text {
+  color: rgb(255 255 255 / 0.7);
+}
+
+@media (max-width: 420px) {
+  .c-role {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+
 /* ========== #FEATURE PANEL (dark rounded section) ========== */
 
 .c-panel {
@@ -639,6 +702,7 @@ textarea.c-input {
 .c-kpi {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .c-kpi__label {
@@ -651,6 +715,7 @@ textarea.c-input {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .c-kpi__value small {
@@ -696,6 +761,7 @@ textarea.c-input {
 .c-module__title {
   font-size: var(--text-lg);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .c-module__lecturer {
@@ -736,7 +802,7 @@ textarea.c-input {
   display: grid;
   gap: var(--space-1);
   margin: 0;
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0 var(--space-3);
   border: 0;
   border-bottom: 1px solid var(--color-line);
 }
@@ -828,7 +894,7 @@ textarea.c-input {
 
 .c-bars__row {
   display: grid;
-  grid-template-columns: 9ch 1fr 4ch;
+  grid-template-columns: 6.25rem minmax(0, 1fr) 2.5rem;
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-sm);
@@ -907,6 +973,7 @@ textarea.c-input {
 .c-dialog__title {
   font-size: var(--text-xl);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .c-dialog__sub {
@@ -1036,11 +1103,17 @@ textarea.c-input {
 
 .c-comment__meta {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--space-2);
   font-size: var(--text-xs);
   color: var(--color-muted);
+}
+
+.c-comment__meta time {
+  white-space: nowrap;
 }
 
 .c-comment__text {
