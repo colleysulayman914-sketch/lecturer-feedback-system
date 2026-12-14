@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My results · Lectern</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/normalize.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script type="module" src="/js/pages/lecturer.js"></script>
+  </head>
+  <body>
+    <header class="c-header">
+      <div class="o-container c-header__inner">
+        <a class="c-logo" href="/"><img class="c-logo__mark" src="/img/logo.svg" alt="" />Lectern</a>
+        <div class="c-header__user" data-header-user></div>
+      </div>
+    </header>
+
+    <main class="o-container o-page">
+      <div class="c-pagehead">
+        <div>
+          <p class="c-pagehead__eyebrow" data-greeting>Welcome</p>
+          <h1 class="c-pagehead__title">Your teaching feedback</h1>
+        </div>
+        <span class="c-chip c-chip--info">🔒 All feedback is anonymous</span>
+      </div>
+
+      <div class="o-grid o-grid--kpi" data-kpis></div>
+
+      <h2 class="c-section-title">Average per criterion</h2>
+      <div data-criteria></div>
+
+      <h2 class="c-section-title">Your modules</h2>
+      <div class="o-grid" data-modules aria-live="polite"></div>
+    </main>
+  </body>
+</html>

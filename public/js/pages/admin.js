@@ -1,0 +1,277 @@
+import { api } from '../api.js';
+import { h, qs, render, toast, showError, withBusy, greeting, formatDate } from '../dom.js';
+import { requireRole } from '../session.js';
+import { mountHeaderUser, watchHeaderScroll } from '../components.js';
+import { loadReport } from '../reports.js';
+
+const user = requireRole('admin');
+
+const state = { modules: [], lecturers: [], users: [], editingModule: null, editingUser: null };
+
+/* ---------- Tabs (accessible: arrow keys move between tabs) ---------- */
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const loaders = { 'tab-overview': () => loadOverview(), 'tab-modules': () => loadModules(), 'tab-people': () => loadUsers() };
+
+const selectTab = (tab) => {
+  for (const t of tabs) {
+    const selected = t === tab;
+    t.setAttribute('aria-selected', String(selected));
+    t.tabIndex = selected ? 0 : -1;
+    qs(`#${t.getAttribute('aria-controls')}`).hidden = !selected;
+  }
+  loaders[tab.id]();
+};
+
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', (e) => {
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!dir) return;
+    const next = tabs[(i + dir + tabs.length) % tabs.length];
+    next.focus();
+    selectTab(next);
+  });
+});
+
+/* ---------- Dialog helpers ---------- */
+
+const wireDialog = (dialog) => {
+  dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+};
+
+const actionButtons = (onEdit, onDelete) =>
+  h(
+    'td',
+    { class: 'c-table__actions' },
+    h('button', { class: 'c-btn c-btn--ghost c-btn--sm', type: 'button', onClick: onEdit }, 'Edit'),
+    h('button', { class: 'c-btn c-btn--danger c-btn--sm', type: 'button', onClick: onDelete }, 'Delete'),
+  );
+
+const emptyRow = (cols, text) => h('tr', {}, h('td', { colspan: cols, class: 'u-muted' }, text));
+
+/* ---------- Overview ---------- */
+
+const loadOverview = () =>
+  loadReport({
+    kpis: qs('[data-kpis]'),
+    criteria: qs('[data-criteria]'),
+    modules: qs('[data-report-modules]'),
+    showLecturer: true,
+  });
+
+/* ---------- Modules ---------- */
+
+const moduleRows = qs('[data-module-rows]');
+const moduleDialog = qs('#module-dialog');
+const moduleForm = qs('#module-form');
+const moduleAlert = qs('[data-alert]', moduleForm);
+wireDialog(moduleDialog);
+
+const loadModules = async () => {
+  render(moduleRows, emptyRow(6, 'Loading…'));
+  try {
+    const [{ modules }, { users: lecturers }] = await Promise.all([api.modules(), api.users('lecturer')]);
+    state.modules = modules;
+    state.lecturers = lecturers;
+    render(
+      moduleRows,
+      modules.length
+        ? modules.map((m) =>
+            h(
+              'tr',
+              {},
+              h('td', {}, h('strong', {}, m.code)),
+              h('td', {}, m.title),
+              h('td', {}, m.lecturer_name ?? h('span', { class: 'u-muted' }, 'Unassigned')),
+              h('td', {}, m.semester ?? '–'),
+              h('td', {}, h('span', { class: `c-chip ${m.is_open ? 'c-chip--success' : ''}` }, m.is_open ? 'Open' : 'Closed')),
+              actionButtons(
+                () => openModuleDialog(m),
+                () => deleteModule(m),
+              ),
+            ),
+          )
+        : emptyRow(6, 'No modules yet. Add the first one.'),
+    );
+  } catch (err) {
+    render(moduleRows, emptyRow(6, err.message));
+  }
+};
+
+const openModuleDialog = (module = null) => {
+  state.editingModule = module;
+  moduleForm.reset();
+  moduleAlert.hidden = true;
+  qs('#module-title').textContent = module ? `Edit ${module.code}` : 'Add module';
+
+  render(
+    qs('#m-lecturer'),
+    h('option', { value: '' }, 'Unassigned'),
+    state.lecturers.map((l) => h('option', { value: l.id }, l.name)),
+  );
+
+  if (module) {
+    moduleForm.elements.code.value = module.code;
+    moduleForm.elements.title.value = module.title;
+    moduleForm.elements.semester.value = module.semester ?? '';
+    moduleForm.elements.lecturerId.value = module.lecturer_id ?? '';
+    moduleForm.elements.isOpen.checked = module.is_open;
+  }
+  moduleDialog.showModal();
+};
+
+moduleForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  moduleAlert.hidden = true;
+  const f = moduleForm.elements;
+  const payload = {
+    code: f.code.value.trim(),
+    title: f.title.value.trim(),
+    lecturerId: f.lecturerId.value ? Number(f.lecturerId.value) : null,
+    isOpen: f.isOpen.checked,
+  };
+  if (f.semester.value.trim()) payload.semester = f.semester.value.trim();
+  if (!payload.code || !payload.title) {
+    showError(moduleAlert, { message: 'Code and title are required.' });
+    return;
+  }
+
+  const editing = state.editingModule;
+  try {
+    await withBusy(qs('button[type=submit]', event.currentTarget), () =>
+      editing ? api.updateModule(editing.id, payload) : api.createModule(payload),
+    );
+    moduleDialog.close();
+    toast(editing ? 'Module updated' : 'Module created');
+    loadModules();
+  } catch (err) {
+    showError(moduleAlert, err);
+  }
+});
+
+const deleteModule = async (m) => {
+  if (!window.confirm(`Delete ${m.code} "${m.title}"? All feedback for this module will be deleted too.`)) return;
+  try {
+    await api.deleteModule(m.id);
+    toast('Module deleted');
+    loadModules();
+  } catch (err) {
+    toast(err.message, { error: true });
+  }
+};
+
+qs('[data-add-module]').addEventListener('click', () => openModuleDialog());
+
+/* ---------- People ---------- */
+
+const userRows = qs('[data-user-rows]');
+const userDialog = qs('#user-dialog');
+const userForm = qs('#user-form');
+const userAlert = qs('[data-alert]', userForm);
+const roleFilter = qs('#role-filter');
+wireDialog(userDialog);
+
+const roleChip = (role) =>
+  h('span', { class: `c-chip ${{ admin: 'c-chip--info', lecturer: 'c-chip--success' }[role] ?? ''}` }, role);
+
+const loadUsers = async () => {
+  render(userRows, emptyRow(5, 'Loading…'));
+  try {
+    const { users } = await api.users(roleFilter.value);
+    state.users = users;
+    render(
+      userRows,
+      users.length
+        ? users.map((u) =>
+            h(
+              'tr',
+              {},
+              h('td', {}, h('strong', {}, u.name), u.id === user.id ? h('span', { class: 'u-muted' }, ' (you)') : null),
+              h('td', {}, u.email),
+              h('td', {}, roleChip(u.role)),
+              h('td', {}, formatDate(u.created_at)),
+              actionButtons(
+                () => openUserDialog(u),
+                () => deleteUser(u),
+              ),
+            ),
+          )
+        : emptyRow(5, 'Nobody here yet.'),
+    );
+  } catch (err) {
+    render(userRows, emptyRow(5, err.message));
+  }
+};
+
+roleFilter.addEventListener('change', loadUsers);
+
+const openUserDialog = (person = null) => {
+  state.editingUser = person;
+  userForm.reset();
+  userAlert.hidden = true;
+  qs('#user-title').textContent = person ? `Edit ${person.name}` : 'Add person';
+  qs('[data-password-label]').textContent = person ? 'New password' : 'Password';
+  qs('[data-password-hint]').textContent = person
+    ? 'Leave empty to keep the current password.'
+    : 'At least 8 characters. Share it with the person securely.';
+  if (person) {
+    userForm.elements.name.value = person.name;
+    userForm.elements.email.value = person.email;
+    userForm.elements.role.value = person.role;
+  }
+  userDialog.showModal();
+};
+
+userForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  userAlert.hidden = true;
+  const f = userForm.elements;
+  const editing = state.editingUser;
+  const payload = { name: f.name.value.trim(), email: f.email.value.trim(), role: f.role.value };
+  if (f.password.value) payload.password = f.password.value;
+
+  if (!editing && !payload.password) {
+    showError(userAlert, { message: 'Set an initial password for the new account.' });
+    return;
+  }
+  try {
+    await withBusy(qs('button[type=submit]', event.currentTarget), () =>
+      editing ? api.updateUser(editing.id, payload) : api.createUser(payload),
+    );
+    userDialog.close();
+    toast(editing ? 'Account updated' : 'Account created');
+    loadUsers();
+  } catch (err) {
+    showError(userAlert, err);
+  }
+});
+
+const deleteUser = async (person) => {
+  const warning =
+    person.role === 'lecturer'
+      ? 'Their modules will become unassigned.'
+      : person.role === 'student'
+        ? 'Their feedback will be deleted too.'
+        : '';
+  if (!window.confirm(`Delete ${person.name}'s account? ${warning}`)) return;
+  try {
+    await api.deleteUser(person.id);
+    toast('Account deleted');
+    loadUsers();
+  } catch (err) {
+    toast(err.message, { error: true });
+  }
+};
+
+qs('[data-add-user]').addEventListener('click', () => openUserDialog());
+
+/* ---------- Boot ---------- */
+
+if (user) {
+  watchHeaderScroll();
+  mountHeaderUser(user);
+  qs('[data-greeting]').textContent = `${greeting()}, ${user.name.split(' ')[0]}`;
+  loadOverview();
+}

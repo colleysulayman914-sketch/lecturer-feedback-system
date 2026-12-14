@@ -1,0 +1,41 @@
+/*------------------------------------*\
+  #UTILITIES
+  Single-purpose helpers. Allowed to use !important.
+\*------------------------------------*/
+
+.u-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+.u-muted {
+  color: var(--color-muted) !important;
+}
+
+.u-small {
+  font-size: var(--text-sm) !important;
+}
+
+.u-mt-0 {
+  margin-top: 0 !important;
+}
+
+.u-mt-6 {
+  margin-top: var(--space-6) !important;
+}
+
+.u-mb-0 {
+  margin-bottom: 0 !important;
+}
+
+.u-text-right {
+  text-align: right !important;
+}
+
+[hidden] {
+  display: none !important;
+}

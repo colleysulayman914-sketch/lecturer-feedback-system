@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in · Lectern</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/normalize.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script type="module" src="/js/pages/login.js"></script>
+  </head>
+  <body>
+    <main class="c-auth">
+      <section class="c-auth__story">
+        <h1 class="c-auth__headline">Your feedback shapes <em>the next lecture.</em></h1>
+        <blockquote class="c-auth__quote">
+          “The comments told me exactly which topics needed another example. My second-half lectures were much
+          clearer.”
+          <footer class="u-small u-mt-6">Lecturer, Full-Stack Web Development</footer>
+        </blockquote>
+      </section>
+
+      <section class="c-auth__card" aria-labelledby="login-title">
+        <a class="c-logo" href="/"><img class="c-logo__mark" src="/img/logo.svg" alt="" />Lectern</a>
+        <h2 id="login-title" class="c-auth__title">Welcome back</h2>
+        <p class="c-auth__lead">Log in to your Lectern account to continue.</p>
+
+        <form id="login-form" class="o-stack" novalidate>
+          <p class="c-alert" role="alert" hidden data-alert></p>
+          <div class="c-field">
+            <label class="c-field__label" for="email">Email address</label>
+            <input class="c-input" id="email" name="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="password">Password</label>
+            <input
+              class="c-input"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button class="c-btn c-btn--primary c-btn--block c-btn--lg" type="submit">Log in</button>
+        </form>
+
+        <p class="c-auth__footer">New student? <a href="/register.html">Create an account</a></p>
+
+        <details class="c-auth__demo">
+          <summary>Demo accounts</summary>
+          <p class="u-mb-0">Password for all: <code>Password123!</code></p>
+          <ul>
+            <li>Student: <code>sam@uni.test</code></li>
+            <li>Lecturer: <code>g.hopper@uni.test</code></li>
+            <li>Admin: <code>admin@uni.test</code></li>
+          </ul>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

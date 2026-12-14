@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "Lectern: Lecturer Feedback API",
+    "description": "Run 'Auth / Login (student)' or another login first: it stores the token in {{token}} for the other requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "token", "value": "" },
+    { "key": "moduleId", "value": "1" },
+    { "key": "feedbackId", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "event": [],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Student\",\n  \"email\": \"postman{{$randomInt}}@uni.test\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (student)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"sam@uni.test\",\n  \"password\": \"Password123!\"\n}" }
+          }
+        },
+        {
+          "name": "Login (lecturer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().token);"] }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"g.hopper@uni.test\",\n  \"password\": \"Password123!\"\n}" }
+          }
+        },
+        {
+          "name": "Login (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().token);"] }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@uni.test\",\n  \"password\": \"Password123!\"\n}" }
+          }
+        },
+        { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } }
+      ]
+    },
+    {
+      "name": "Modules",
+      "item": [
+        { "name": "List modules", "request": { "method": "GET", "url": "{{baseUrl}}/modules" } },
+        { "name": "Get module", "request": { "method": "GET", "url": "{{baseUrl}}/modules/{{moduleId}}" } },
+        {
+          "name": "Create module (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('moduleId', pm.response.json().module.id);"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/modules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM{{$randomInt}}\",\n  \"title\": \"Postman Testing 101\",\n  \"semester\": \"Fall 2026\",\n  \"lecturerId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Update module (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/modules/{{moduleId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"isOpen\": false\n}" }
+          }
+        },
+        { "name": "Delete module (admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/modules/{{moduleId}}" } }
+      ]
+    },
+    {
+      "name": "Feedback",
+      "item": [
+        { "name": "My feedback (student)", "request": { "method": "GET", "url": "{{baseUrl}}/feedback/mine" } },
+        {
+          "name": "Give feedback (student)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('feedbackId', pm.response.json().feedback.id);"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/feedback",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moduleId\": {{moduleId}},\n  \"clarity\": 5,\n  \"engagement\": 4,\n  \"preparation\": 5,\n  \"support\": 4,\n  \"overall\": 5,\n  \"comment\": \"Great lectures!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Edit feedback (student)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/feedback/{{feedbackId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"overall\": 4\n}" }
+          }
+        },
+        { "name": "Delete feedback", "request": { "method": "DELETE", "url": "{{baseUrl}}/feedback/{{feedbackId}}" } }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        { "name": "Summary (lecturer/admin)", "request": { "method": "GET", "url": "{{baseUrl}}/reports/summary" } },
+        { "name": "Module detail (lecturer/admin)", "request": { "method": "GET", "url": "{{baseUrl}}/reports/modules/{{moduleId}}" } }
+      ]
+    },
+    {
+      "name": "Users (admin)",
+      "item": [
+        { "name": "List lecturers", "request": { "method": "GET", "url": "{{baseUrl}}/users?role=lecturer" } },
+        {
+          "name": "Create lecturer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. New Lecturer\",\n  \"email\": \"new{{$randomInt}}@uni.test\",\n  \"password\": \"Password123!\",\n  \"role\": \"lecturer\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin · Lectern</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/normalize.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script type="module" src="/js/pages/admin.js"></script>
+  </head>
+  <body>
+    <header class="c-header">
+      <div class="o-container c-header__inner">
+        <a class="c-logo" href="/"><img class="c-logo__mark" src="/img/logo.svg" alt="" />Lectern</a>
+        <div class="c-header__user" data-header-user></div>
+      </div>
+    </header>
+
+    <main class="o-container o-page">
+      <div class="c-pagehead">
+        <div>
+          <p class="c-pagehead__eyebrow" data-greeting>Welcome</p>
+          <h1 class="c-pagehead__title">Admin dashboard</h1>
+        </div>
+      </div>
+
+      <div class="c-tabs" role="tablist" aria-label="Admin sections">
+        <button class="c-tabs__tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+        <button class="c-tabs__tab" role="tab" id="tab-modules" aria-controls="panel-modules" aria-selected="false" tabindex="-1">Modules</button>
+        <button class="c-tabs__tab" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="false" tabindex="-1">People</button>
+      </div>
+
+      <!-- Overview -->
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="o-grid o-grid--kpi" data-kpis></div>
+        <h2 class="c-section-title">Average per criterion (all modules)</h2>
+        <div data-criteria></div>
+        <h2 class="c-section-title">Results per module</h2>
+        <div class="o-grid" data-report-modules></div>
+      </section>
+
+      <!-- Modules -->
+      <section id="panel-modules" role="tabpanel" aria-labelledby="tab-modules" hidden>
+        <div class="c-pagehead">
+          <h2 class="c-section-title u-mt-0 u-mb-0">Modules</h2>
+          <button class="c-btn c-btn--primary" type="button" data-add-module>+ Add module</button>
+        </div>
+        <div class="c-table-wrap">
+          <table class="c-table">
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Title</th>
+                <th scope="col">Lecturer</th>
+                <th scope="col">Semester</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="u-text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody data-module-rows></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- People -->
+      <section id="panel-people" role="tabpanel" aria-labelledby="tab-people" hidden>
+        <div class="c-pagehead">
+          <div class="o-cluster">
+            <h2 class="c-section-title u-mt-0 u-mb-0">People</h2>
+            <label class="u-visually-hidden" for="role-filter">Filter by role</label>
+            <select class="c-input c-input--inline" id="role-filter">
+              <option value="">All roles</option>
+              <option value="student">Students</option>
+              <option value="lecturer">Lecturers</option>
+              <option value="admin">Admins</option>
+            </select>
+          </div>
+          <button class="c-btn c-btn--primary" type="button" data-add-user>+ Add person</button>
+        </div>
+        <div class="c-table-wrap">
+          <table class="c-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Joined</th>
+                <th scope="col" class="u-text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody data-user-rows></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Module form -->
+    <dialog class="c-dialog" id="module-dialog" aria-labelledby="module-title">
+      <form id="module-form" novalidate>
+        <div class="c-dialog__head">
+          <h2 class="c-dialog__title" id="module-title">Add module</h2>
+          <button class="c-dialog__close" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <div class="c-dialog__body o-stack">
+          <p class="c-alert" role="alert" hidden data-alert></p>
+          <div class="c-field">
+            <label class="c-field__label" for="m-code">Module code</label>
+            <input class="c-input" id="m-code" name="code" required maxlength="20" placeholder="e.g. WEB201" />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="m-title">Title</label>
+            <input class="c-input" id="m-title" name="title" required maxlength="150" />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="m-semester">Semester <span class="u-muted">(optional)</span></label>
+            <input class="c-input" id="m-semester" name="semester" maxlength="40" placeholder="e.g. Fall 2026" />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="m-lecturer">Lecturer</label>
+            <select class="c-input" id="m-lecturer" name="lecturerId"></select>
+          </div>
+          <label class="c-checkbox"><input type="checkbox" name="isOpen" checked /> Open for feedback</label>
+        </div>
+        <div class="c-dialog__foot">
+          <span></span>
+          <div class="o-cluster">
+            <button class="c-btn c-btn--ghost" type="button" data-close>Cancel</button>
+            <button class="c-btn c-btn--primary" type="submit">Save module</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- User form -->
+    <dialog class="c-dialog" id="user-dialog" aria-labelledby="user-title">
+      <form id="user-form" novalidate>
+        <div class="c-dialog__head">
+          <h2 class="c-dialog__title" id="user-title">Add person</h2>
+          <button class="c-dialog__close" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <div class="c-dialog__body o-stack">
+          <p class="c-alert" role="alert" hidden data-alert></p>
+          <div class="c-field">
+            <label class="c-field__label" for="u-name">Full name</label>
+            <input class="c-input" id="u-name" name="name" required maxlength="100" />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="u-email">Email</label>
+            <input class="c-input" id="u-email" name="email" type="email" required />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="u-role">Role</label>
+            <select class="c-input" id="u-role" name="role">
+              <option value="lecturer">Lecturer</option>
+              <option value="student">Student</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="u-password" data-password-label>Password</label>
+            <input class="c-input" id="u-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" />
+            <span class="c-field__hint" data-password-hint>At least 8 characters.</span>
+          </div>
+        </div>
+        <div class="c-dialog__foot">
+          <span></span>
+          <div class="o-cluster">
+            <button class="c-btn c-btn--ghost" type="button" data-close>Cancel</button>
+            <button class="c-btn c-btn--primary" type="submit">Save</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

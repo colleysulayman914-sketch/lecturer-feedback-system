@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My modules · Lectern</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/normalize.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script type="module" src="/js/pages/student.js"></script>
+  </head>
+  <body>
+    <header class="c-header">
+      <div class="o-container c-header__inner">
+        <a class="c-logo" href="/"><img class="c-logo__mark" src="/img/logo.svg" alt="" />Lectern</a>
+        <div class="c-header__user" data-header-user></div>
+      </div>
+    </header>
+
+    <main class="o-container o-page">
+      <div class="c-pagehead">
+        <div>
+          <p class="c-pagehead__eyebrow" data-greeting>Welcome</p>
+          <h1 class="c-pagehead__title">Rate your lecturers</h1>
+        </div>
+      </div>
+
+      <div class="o-grid o-grid--kpi" data-kpis></div>
+
+      <h2 class="c-section-title">Your modules</h2>
+      <div class="o-grid" data-modules aria-live="polite"></div>
+    </main>
+
+    <dialog class="c-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+      <form id="feedback-form" method="dialog" novalidate>
+        <div class="c-dialog__head">
+          <div>
+            <h2 class="c-dialog__title" id="feedback-title">Give feedback</h2>
+            <p class="c-dialog__sub" data-dialog-sub></p>
+          </div>
+          <button class="c-dialog__close" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <div class="c-dialog__body">
+          <p class="c-alert" role="alert" hidden data-alert></p>
+          <div data-ratings></div>
+          <div class="c-field u-mt-6">
+            <label class="c-field__label" for="comment">Comment <span class="u-muted">(optional)</span></label>
+            <textarea
+              class="c-input"
+              id="comment"
+              name="comment"
+              maxlength="1000"
+              placeholder="What works well? What could be better?"
+              aria-describedby="comment-hint"
+            ></textarea>
+            <span class="c-field__hint" id="comment-hint"><span data-count>0</span>/1000 · Shown to the lecturer anonymously.</span>
+          </div>
+        </div>
+        <div class="c-dialog__foot">
+          <button class="c-btn c-btn--danger" type="button" data-delete hidden>Delete feedback</button>
+          <div class="o-cluster">
+            <button class="c-btn c-btn--ghost" type="button" data-close>Cancel</button>
+            <button class="c-btn c-btn--primary" type="submit" data-submit>Submit feedback</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

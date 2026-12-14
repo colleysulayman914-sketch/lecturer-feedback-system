@@ -1,0 +1,19 @@
+/*------------------------------------*\
+  #MAIN
+  Lectern stylesheet, written from scratch (no frameworks).
+  Ordered from generic to specific (ITCSS), following cssguidelin.es:
+
+    settings.css    design tokens (custom properties)
+    base.css        resets + bare elements
+    layout.css      .o-*  layout objects
+    components.css  .c-*  UI components (BEM)
+    utilities.css   .u-*  helpers
+
+  normalize.css is loaded separately in each page before this file.
+\*------------------------------------*/
+
+@import url('settings.css');
+@import url('base.css');
+@import url('layout.css');
+@import url('components.css');
+@import url('utilities.css');

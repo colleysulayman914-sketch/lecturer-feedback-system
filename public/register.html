@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create account · Lectern</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/normalize.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script type="module" src="/js/pages/register.js"></script>
+  </head>
+  <body>
+    <main class="c-auth">
+      <section class="c-auth__story">
+        <h1 class="c-auth__headline">Two minutes. <em>Five stars.</em> Real impact.</h1>
+        <blockquote class="c-auth__quote">
+          Your feedback is anonymous to lecturers. They only see averages and comments, never your name.
+        </blockquote>
+      </section>
+
+      <section class="c-auth__card" aria-labelledby="register-title">
+        <a class="c-logo" href="/"><img class="c-logo__mark" src="/img/logo.svg" alt="" />Lectern</a>
+        <h2 id="register-title" class="c-auth__title">Create your student account</h2>
+        <p class="c-auth__lead">Lecturer and admin accounts are created by your faculty.</p>
+
+        <form id="register-form" class="o-stack" novalidate>
+          <p class="c-alert" role="alert" hidden data-alert></p>
+          <div class="c-field">
+            <label class="c-field__label" for="name">Full name</label>
+            <input class="c-input" id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="email">Student email</label>
+            <input class="c-input" id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="password">Password</label>
+            <input
+              class="c-input"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              maxlength="72"
+              aria-describedby="password-hint"
+            />
+            <span class="c-field__hint" id="password-hint">At least 8 characters.</span>
+          </div>
+          <div class="c-field">
+            <label class="c-field__label" for="confirm">Confirm password</label>
+            <input class="c-input" id="confirm" name="confirm" type="password" autocomplete="new-password" required />
+          </div>
+          <button class="c-btn c-btn--primary c-btn--block c-btn--lg" type="submit">Create account</button>
+        </form>
+
+        <p class="c-auth__footer">Already have an account? <a href="/login.html">Log in</a></p>
+      </section>
+    </main>
+  </body>
+</html>

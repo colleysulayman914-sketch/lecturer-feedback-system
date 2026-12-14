@@ -1,0 +1,181 @@
+# Lectern: Lecturer Feedback System
+
+Lectern is a full-stack web app where **students log in and rate their lecturers' performance**. They score each lecturer from 1 to 5 on clarity, engagement, preparation, support and overall, and can add a comment.
+**Lecturers** see their results as averages, score distributions and anonymous comments.
+**Admins** manage modules, assign lecturers and manage accounts.
+
+> Final project, Full-Stack Web Application. Built with Node.js, Express, PostgreSQL and vanilla HTML, CSS and JS.
+
+**Live demo:** _add your Netlify / Render links here_
+
+---
+
+## Features
+
+| Role | Can do |
+| --- | --- |
+| **Student** | Register, log in, see modules, give feedback (5 criteria + comment), edit or delete own feedback while the module is open |
+| **Lecturer** | See overall averages, per-criterion bars, score distribution and **anonymous** comments for the modules they teach |
+| **Admin** | Overview of all results; create, edit and delete modules (assign lecturer, open/close feedback); create, edit and delete accounts |
+
+- One feedback entry per student per module, enforced by a database `UNIQUE` constraint.
+- Anonymous by design: report endpoints never select student IDs or names.
+- Responsive UI with no CSS framework. The styles are hand-written and follow [CSS Guidelines](https://cssguidelin.es/) (ITCSS layers, BEM naming) on top of `normalize.css`.
+- Accessible: real `<label>`s, keyboard-usable star ratings (radio inputs), focus styles, ARIA tabs, `prefers-reduced-motion` support.
+
+## Tech stack
+
+- **Backend:** Node.js 20+, Express 5, PostgreSQL (`pg`), bcryptjs, JSON Web Tokens, zod validation, helmet, express-rate-limit, dotenv
+- **Frontend:** HTML5, CSS3 (custom), vanilla JavaScript ES modules, Fetch API
+- **Tests:** Node's built-in test runner + Supertest (33 integration tests)
+- **Tooling:** Docker Compose for local Postgres, Postman collection, nodemon
+
+## Project structure
+
+```
+├── public/                  # Frontend (served by Express locally, by Netlify in production)
+│   ├── index.html           # Landing page
+│   ├── login.html, register.html
+│   ├── student.html, lecturer.html, admin.html
+│   ├── css/                 # normalize.css + settings / base / layout / components / utilities
+│   └── js/
+│       ├── api.js           # fetch wrapper (adds JWT, handles errors)
+│       ├── session.js       # token storage + role-based page guard
+│       ├── dom.js           # XSS-safe element builder h(), toast, helpers
+│       ├── components.js    # shared UI (stars, bars, KPI tiles, comments)
+│       ├── reports.js       # report view shared by lecturer + admin
+│       └── pages/           # one module per page
+├── src/
+│   ├── app.js               # Express app (middleware, routes, static files)
+│   ├── server.js            # starts the server, creates tables on boot
+│   ├── config/              # env.js (dotenv), db.js (pg pool)
+│   ├── controllers/         # auth, user, module, feedback, report
+│   ├── middlewares/         # auth (JWT + roles), validate (zod), errorHandler
+│   ├── models/              # SQL queries (always parameterised)
+│   ├── routes/index.js      # all REST routes
+│   ├── validators/          # zod schemas
+│   ├── db/                  # schema.sql, init.js, seed.js
+│   └── utils/               # logger, HttpError
+├── test/api.test.js         # integration tests
+├── docs/lectern.postman_collection.json
+├── docker-compose.yml       # local Postgres (+ test DB)
+├── render.yaml              # Render blueprint (API + Postgres)
+└── netlify.toml             # Netlify config (frontend + /api proxy + security headers)
+```
+
+## Getting started (local)
+
+**Prerequisites:** Node.js 20+ and Docker Desktop. You can use any PostgreSQL instead of Docker.
+
+```bash
+git clone <your-repo-url> lectern && cd lectern
+npm install
+cp .env.example .env          # then set JWT_SECRET to a long random string
+docker compose up -d          # Postgres on localhost:5433 (dev + test databases)
+npm run db:seed               # creates tables and demo data
+npm run dev                   # http://localhost:4000
+```
+
+### Demo accounts (after seeding)
+
+All demo accounts use the password `Password123!`.
+
+| Role | Email |
+| --- | --- |
+| Student | `sam@uni.test` (no feedback yet), `lina@uni.test`, `tomas@uni.test`, `mei@uni.test` |
+| Lecturer | `g.hopper@uni.test`, `a.turing@uni.test`, `k.johnson@uni.test` |
+| Admin | `admin@uni.test` |
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start with auto-reload (nodemon) |
+| `npm start` | Start in production mode |
+| `npm run db:init` | Create tables if missing (`-- --reset` drops them first) |
+| `npm run db:seed` | **Reset** the database and load demo data |
+| `npm test` | Run the integration tests against `TEST_DATABASE_URL` |
+
+### Environment variables
+
+See [`.env.example`](.env.example). The important ones are:
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `DATABASE_SSL` | `true` for hosted databases that require SSL |
+| `JWT_SECRET` | Secret used to sign login tokens (long and random) |
+| `TEST_DATABASE_URL` | Separate database used by `npm test` |
+| `CORS_ORIGINS` | Comma-separated allowed origins. Only needed if the frontend calls the API cross-origin |
+| `STUDENT_EMAIL_DOMAIN` | Optional: only allow sign-ups from e.g. `uni.edu` |
+
+## REST API
+
+Base URL: `/api`. Send JSON, and send `Authorization: Bearer <token>` on protected routes.
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | public | Create a student account and return a token |
+| POST | `/auth/login` | public | Log in and return a token and the user |
+| GET | `/auth/me` | any | Current user |
+| GET | `/modules` | any | Students get their feedback status; lecturers get only their own modules |
+| GET | `/modules/:id` | any | One module |
+| POST | `/modules` | admin | Create a module |
+| PUT | `/modules/:id` | admin | Update a module (title, lecturer, open/closed, …) |
+| DELETE | `/modules/:id` | admin | Delete a module (its feedback cascades) |
+| GET | `/feedback/mine` | student | Own feedback |
+| POST | `/feedback` | student | Give feedback (once per module, module must be open) |
+| PUT | `/feedback/:id` | student (owner) | Edit own feedback |
+| DELETE | `/feedback/:id` | owner / admin | Delete feedback |
+| GET | `/reports/summary` | lecturer / admin | Averages per module plus totals |
+| GET | `/reports/modules/:id` | owning lecturer / admin | Criteria averages, distribution, anonymous comments |
+| GET | `/users?role=` | admin | List accounts |
+| POST | `/users` | admin | Create a student, lecturer or admin account |
+| PUT | `/users/:id` | admin | Update an account (optionally reset the password) |
+| DELETE | `/users/:id` | admin | Delete an account |
+| GET | `/health` | public | Health check |
+
+Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
+
+**Postman:** import [`docs/lectern.postman_collection.json`](docs/lectern.postman_collection.json). The login requests save the token automatically.
+
+## Security
+
+- **Password hashing:** bcrypt (12 rounds). Hashes are never returned by the API. Failed logins take the same time whether or not the email exists.
+- **SQL injection:** every query is parameterised (`$1, $2…`); no SQL is built from user input.
+- **XSS:** the frontend never puts user content into `innerHTML`. Everything goes through `textContent` (the `h()` helper in `dom.js`). A strict Content-Security-Policy (helmet, and Netlify headers) blocks inline scripts.
+- **Input validation:** zod schemas on every body and param (types, lengths, 1 to 5 score range), plus database `CHECK` constraints.
+- **Authorization:** JWT with role checks on every route. The user is re-loaded on each request, so deleted users and changed roles take effect immediately. Students can't pick their own role at sign-up.
+- **Brute force:** login and register are rate-limited (20 requests per 15 minutes per IP).
+- **Other:** helmet security headers, 20 kb JSON body limit, no stack traces in production, open-redirect-safe `?next=` handling, HTTPS on Render and Netlify.
+
+## Deployment
+
+### Backend on Render
+
+1. Push this repo to GitHub.
+2. In Render, go to **New → Blueprint**, select the repo, and Render reads [`render.yaml`](render.yaml). This creates the web service and a free Postgres database, generates `JWT_SECRET`, and wires up `DATABASE_URL`.
+3. Tables are created automatically on first boot. To load demo data, open the service's **Shell** and run `npm run db:seed` (this **wipes** existing data).
+4. Your app is live at `https://<service>.onrender.com`. Express also serves the frontend there.
+
+### Frontend on Netlify
+
+1. In [`netlify.toml`](netlify.toml), replace the `/api/*` redirect target with your Render URL.
+2. In Netlify, go to **Add new site → Import from Git**, choose the repo, and leave the build command empty. The publish directory `public` comes from `netlify.toml`.
+3. Netlify proxies `/api/*` to Render, so the browser talks to a single HTTPS origin (no CORS setup needed).
+
+## Testing
+
+```bash
+docker compose up -d
+npm test
+```
+
+33 integration tests cover registration and login, hashing, role permissions, module CRUD, the feedback rules (one per module, 1 to 5 range, closed modules, ownership), anonymity of reports, and admin user management.
+
+## Possible improvements
+
+- Enrolments, so students only see the modules they take
+- Feedback windows with start and end dates per module
+- CSV export of reports for admins
+- Password reset by email

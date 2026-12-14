@@ -1,0 +1,20 @@
+# Netlify hosts the static frontend from /public.
+# Requests to /api/* are proxied to the backend on Render, so the browser only
+# ever talks to one HTTPS origin (no CORS, no mixed content).
+[build]
+  publish = "public"
+
+[[redirects]]
+  from = "/api/*"
+  # TODO: replace with your Render service URL
+  to = "https://lectern-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"

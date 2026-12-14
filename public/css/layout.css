@@ -1,0 +1,61 @@
+/*------------------------------------*\
+  #OBJECTS
+  Layout patterns with no cosmetics.
+\*------------------------------------*/
+
+.o-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+
+.o-stack > * + * {
+  margin-top: var(--space-4);
+}
+
+.o-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.o-grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.o-grid--kpi {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: var(--space-3);
+}
+
+.o-split {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .o-split {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+
+.o-page {
+  padding-block: var(--space-6) var(--space-9);
+}
+
+.o-cluster--between {
+  justify-content: space-between;
+}
+
+.o-split--top {
+  align-items: start;
+}
+
+.o-grid--3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}

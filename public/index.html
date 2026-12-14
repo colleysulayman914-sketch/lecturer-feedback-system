@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lectern: honest feedback for better lectures</title>
+    <meta name="description" content="Students rate their lecturers anonymously. Lecturers see clear results and improve." />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/normalize.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script type="module" src="/js/pages/landing.js"></script>
+  </head>
+  <body>
+    <header class="c-header">
+      <div class="o-container c-header__inner">
+        <a class="c-logo" href="/" aria-label="Lectern home">
+          <img class="c-logo__mark" src="/img/logo.svg" alt="" />
+          Lectern
+        </a>
+        <nav class="c-header__nav" aria-label="Main">
+          <a class="c-header__link c-header__link--hide-sm" href="#how">How it works</a>
+          <a class="c-header__link c-header__link--hide-sm" href="#privacy">Privacy</a>
+          <a class="c-btn c-btn--primary c-btn--sm" href="/login.html" data-cta>Log in</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="c-hero">
+        <div class="o-container o-split">
+          <div>
+            <h1 class="c-hero__title">Better lectures start with <em>your&nbsp;voice.</em></h1>
+            <p class="c-hero__lead">
+              Log in, rate your lecturers on what matters and leave a comment. Anonymously. Lecturers see clear
+              results and know what to improve.
+            </p>
+            <div class="o-cluster">
+              <a class="c-btn c-btn--primary c-btn--lg" href="/register.html">
+                Create student account <span class="c-btn__arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="c-btn c-btn--ghost c-btn--lg" href="#how">How it works</a>
+            </div>
+          </div>
+
+          <div class="c-preview" aria-hidden="true">
+            <div class="o-cluster o-cluster--between">
+              <strong>WEB201</strong>
+              <span class="c-chip c-chip--success">Feedback open</span>
+            </div>
+            <div class="c-preview__score">
+              <div><strong>4.7</strong><span>average of 38<br />responses</span></div>
+            </div>
+            <div class="c-preview__row"><span>Clarity</span><strong>4.6</strong></div>
+            <div class="c-preview__row"><span>Engagement</span><strong>4.8</strong></div>
+            <div class="c-preview__row"><span>Support</span><strong>4.5</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="o-container">
+        <div class="c-panel">
+          <div class="o-split o-split--top">
+            <div>
+              <h2 class="c-panel__title">Feedback in three steps.</h2>
+              <p class="c-panel__lead">
+                No paper forms at the end of the semester. Rate your lecturer while the lectures are still fresh, and
+                change your feedback any time while the module is open.
+              </p>
+            </div>
+          </div>
+          <div class="o-grid o-grid--3 u-mt-6">
+            <article class="c-step">
+              <span class="c-step__num">01</span>
+              <h3 class="c-step__title">Log in</h3>
+              <p>Sign up with your student email and see all your modules in one place.</p>
+            </article>
+            <article class="c-step">
+              <span class="c-step__num">02</span>
+              <h3 class="c-step__title">Rate &amp; comment</h3>
+              <p>Score clarity, engagement, preparation and support from 1 to 5 and add an optional comment.</p>
+            </article>
+            <article class="c-step">
+              <span class="c-step__num">03</span>
+              <h3 class="c-step__title">Lectures improve</h3>
+              <p>Lecturers see averages, score distributions and comments, never who wrote them.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" class="c-hero">
+        <div class="o-container o-split">
+          <div>
+            <h2 class="c-hero__title c-hero__title--sm">Anonymous <em>by design.</em></h2>
+            <p class="c-hero__lead">
+              Your name is used only to make sure you give one piece of feedback per module. Lecturers only ever receive
+              totals and anonymous comments.
+            </p>
+          </div>
+          <div class="o-grid o-grid--kpi">
+            <div class="c-card c-kpi c-kpi--dark">
+              <span class="c-kpi__label">Students</span>
+              <span class="c-kpi__value">Rate</span>
+            </div>
+            <div class="c-card c-kpi">
+              <span class="c-kpi__label">Lecturers</span>
+              <span class="c-kpi__value">Learn</span>
+            </div>
+            <div class="c-card c-kpi">
+              <span class="c-kpi__label">Admins</span>
+              <span class="c-kpi__value">Manage</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="c-footer">
+      <div class="o-container c-footer__inner">
+        <span>© 2026 Lectern · Lecturer Feedback System</span>
+        <span>Final project · Full-Stack Web Application</span>
+      </div>
+    </footer>
+  </body>
+</html>
