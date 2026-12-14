@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { h, qs, render, toast, showError, withBusy, greeting, formatDate } from '../dom.js';
 import { requireRole } from '../session.js';
-import { mountHeaderUser, watchHeaderScroll } from '../components.js';
+import { mountHeaderUser, watchHeaderScroll, confirmDialog } from '../components.js';
 import { loadReport } from '../reports.js';
 
 const user = requireRole('admin');
@@ -152,7 +152,13 @@ moduleForm.addEventListener('submit', async (event) => {
 });
 
 const deleteModule = async (m) => {
-  if (!window.confirm(`Delete ${m.code} "${m.title}"? All feedback for this module will be deleted too.`)) return;
+  const ok = await confirmDialog({
+    title: `Delete ${m.code}?`,
+    message: `"${m.title}" and all of its feedback will be permanently deleted. This cannot be undone.`,
+    confirmText: 'Delete module',
+    tone: 'danger',
+  });
+  if (!ok) return;
   try {
     await api.deleteModule(m.id);
     toast('Module deleted');
@@ -255,7 +261,13 @@ const deleteUser = async (person) => {
       : person.role === 'student'
         ? 'Their feedback will be deleted too.'
         : '';
-  if (!window.confirm(`Delete ${person.name}'s account? ${warning}`)) return;
+  const ok = await confirmDialog({
+    title: `Delete ${person.name}'s account?`,
+    message: `${warning} This cannot be undone.`.trim(),
+    confirmText: 'Delete account',
+    tone: 'danger',
+  });
+  if (!ok) return;
   try {
     await api.deleteUser(person.id);
     toast('Account deleted');

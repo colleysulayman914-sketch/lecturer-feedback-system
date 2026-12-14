@@ -5,6 +5,7 @@ import {
   CRITERIA,
   SCORE_WORDS,
   mountHeaderUser,
+  confirmDialog,
   kpi,
   emptyState,
   skeletons,
@@ -204,9 +205,16 @@ els.form.addEventListener('submit', async (event) => {
 
 qs('[data-delete]').addEventListener('click', async (event) => {
   const { module, feedback } = state.editing;
-  if (!window.confirm(`Delete your feedback for ${module.code}? This cannot be undone.`)) return;
+  const button = event.currentTarget; // currentTarget is null after the await below
+  const ok = await confirmDialog({
+    title: 'Delete your feedback?',
+    message: `Your ratings and comment for ${module.code} will be removed. This cannot be undone.`,
+    confirmText: 'Delete feedback',
+    tone: 'danger',
+  });
+  if (!ok) return;
   try {
-    await withBusy(event.currentTarget, () => api.deleteFeedback(feedback.id), 'Deleting…');
+    await withBusy(button, () => api.deleteFeedback(feedback.id), 'Deleting…');
     els.dialog.close();
     toast('Feedback deleted');
     await load();
