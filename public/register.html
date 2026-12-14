@@ -36,24 +36,27 @@
             <label class="c-field__label" for="email">Student email</label>
             <input class="c-input" id="email" name="email" type="email" autocomplete="email" required />
           </div>
-          <div class="c-field">
-            <label class="c-field__label" for="password">Password</label>
-            <input
-              class="c-input"
-              id="password"
-              name="password"
-              type="password"
-              autocomplete="new-password"
-              required
-              minlength="8"
-              maxlength="72"
-              aria-describedby="password-hint"
-            />
-            <span class="c-field__hint" id="password-hint">At least 8 characters.</span>
-          </div>
-          <div class="c-field">
-            <label class="c-field__label" for="confirm">Confirm password</label>
-            <input class="c-input" id="confirm" name="confirm" type="password" autocomplete="new-password" required />
+          <div class="c-auth__row">
+            <div class="c-field">
+              <label class="c-field__label" for="password">
+                Password <span class="c-field__hint" id="password-hint">(8+ characters)</span>
+              </label>
+              <input
+                class="c-input"
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                required
+                minlength="8"
+                maxlength="72"
+                aria-describedby="password-hint"
+              />
+            </div>
+            <div class="c-field">
+              <label class="c-field__label" for="confirm">Confirm password</label>
+              <input class="c-input" id="confirm" name="confirm" type="password" autocomplete="new-password" required />
+            </div>
           </div>
           <button class="c-btn c-btn--primary c-btn--block c-btn--lg" type="submit">Create account</button>
         </form>
