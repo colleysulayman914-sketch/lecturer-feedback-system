@@ -42,40 +42,58 @@ const feedback = [
   ['mei@uni.test', 'MAT220', 4, 5, 4, 5, 5, 'Always happy to answer questions after class.'],
 ];
 
-const seed = async () => {
-  await initSchema({ reset: true });
+/**
+ * Load the demo data.
+ * reset: true  -> drop and recreate all tables first (npm run db:seed)
+ * reset: false -> only ADD demo rows that are missing; existing rows are never
+ *                 changed or deleted, so it is safe to run on every startup.
+ */
+const seed = async ({ reset = true } = {}) => {
+  await initSchema({ reset });
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
+  const added = { users: 0, modules: 0, feedback: 0 };
 
   await withTransaction(async (db) => {
     const userIds = {};
     for (const p of people) {
-      const { rows } = await db.query(
-        'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id',
+      const inserted = await db.query(
+        `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (email) DO NOTHING`,
         [p.name, p.email, passwordHash, p.role],
       );
+      added.users += inserted.rowCount;
+      const { rows } = await db.query('SELECT id FROM users WHERE email = $1', [p.email]);
       userIds[p.email] = rows[0].id;
     }
 
     const moduleIds = {};
     for (const m of modules) {
-      const { rows } = await db.query(
-        'INSERT INTO modules (code, title, semester, lecturer_id) VALUES ($1, $2, $3, $4) RETURNING id',
+      const inserted = await db.query(
+        `INSERT INTO modules (code, title, semester, lecturer_id) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (code) DO NOTHING`,
         [m.code, m.title, m.semester, userIds[m.lecturer]],
       );
+      added.modules += inserted.rowCount;
+      const { rows } = await db.query('SELECT id FROM modules WHERE code = $1', [m.code]);
       moduleIds[m.code] = rows[0].id;
     }
 
     for (const [student, code, ...scores] of feedback) {
       const comment = scores.pop();
-      await db.query(
+      const inserted = await db.query(
         `INSERT INTO feedback (module_id, student_id, clarity, engagement, preparation, support, overall, comment)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (module_id, student_id) DO NOTHING`,
         [moduleIds[code], userIds[student], ...scores, comment],
       );
+      added.feedback += inserted.rowCount;
     }
   });
 
-  logger.info(`Seeded ${people.length} users, ${modules.length} modules, ${feedback.length} feedback entries.`);
+  logger.info(
+    `Seeded demo data: added ${added.users} users, ${added.modules} modules, ${added.feedback} feedback entries ` +
+      '(existing rows left unchanged).',
+  );
   logger.info(`Log in as admin@uni.test, g.hopper@uni.test or sam@uni.test with password "${PASSWORD}".`);
 };
 

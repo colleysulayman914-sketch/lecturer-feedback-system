@@ -9,15 +9,18 @@ const start = async () => {
   await initSchema();
 
   // Optional: load demo data on hosts without a shell (e.g. Render free plan).
-  // Only runs when the database has no users yet, so real data is never wiped.
-  if (process.env.SEED_DEMO === 'true') {
-    const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM users');
-    if (rows[0].n === 0) {
+  // Only ADDS missing demo rows, so it is safe on every boot and never wipes data.
+  const seedFlag = (process.env.SEED_DEMO ?? '').trim().toLowerCase();
+  if (['true', '1', 'yes'].includes(seedFlag)) {
+    try {
       const { seedDemo } = await import('./db/seed.js');
-      await seedDemo();
-    } else {
-      logger.info('SEED_DEMO is on, but users already exist; skipping demo seed');
+      await seedDemo({ reset: false });
+    } catch (err) {
+      // Don't take the API down because of demo data; just report it clearly.
+      logger.error('Demo seed failed (SEED_DEMO is on):', err.message);
     }
+  } else {
+    logger.info(`Demo seed skipped (SEED_DEMO=${JSON.stringify(process.env.SEED_DEMO ?? '')})`);
   }
 
   const server = createApp().listen(env.port, () => {
