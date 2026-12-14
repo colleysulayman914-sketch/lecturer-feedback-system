@@ -102,7 +102,8 @@ export { seed as seedDemo };
 
 // Run directly: `npm run db:seed` (wipes and reloads everything)
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  seed()
+  // --add: only insert missing demo rows (never drops tables or touches existing data)
+  seed({ reset: !process.argv.includes('--add') })
     .catch((err) => {
       logger.error(err);
       process.exitCode = 1;

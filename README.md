@@ -96,6 +96,7 @@ All demo accounts use the password `Password123!`.
 | `npm start` | Start in production mode |
 | `npm run db:init` | Create tables if missing (`-- --reset` drops them first) |
 | `npm run db:seed` | **Reset** the database and load demo data |
+| `npm run db:seed:add` | Add any missing demo data without deleting anything (safe on a live DB) |
 | `npm test` | Run the integration tests against `TEST_DATABASE_URL` |
 
 ### Environment variables
