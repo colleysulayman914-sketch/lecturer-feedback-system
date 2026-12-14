@@ -1009,6 +1009,25 @@ textarea.c-input {
   line-height: 1;
 }
 
+.c-dialog--sm {
+  width: min(420px, calc(100vw - 2rem));
+}
+
+/* Confirmation modal (confirmDialog in components.js) */
+.c-confirm {
+  padding-top: var(--space-5);
+}
+
+.c-confirm__text {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.c-confirm__foot {
+  justify-content: flex-end;
+}
+
 /* ========== #TABLE ========== */
 
 .c-table-wrap {

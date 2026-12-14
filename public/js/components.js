@@ -12,6 +12,73 @@ export const CRITERIA = [
 
 export const SCORE_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
+let confirmCount = 0;
+
+/**
+ * Accessible confirmation modal (replacement for window.confirm).
+ * Resolves true when the user confirms, false on Cancel, Esc or a backdrop click.
+ * @example if (await confirmDialog({ title: 'Log out?', confirmText: 'Log out' })) logout();
+ */
+export const confirmDialog = ({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', tone = 'primary' }) =>
+  new Promise((resolve) => {
+    const id = `confirm-${(confirmCount += 1)}`;
+    let settled = false;
+
+    // Resolve directly from the user's action instead of relying only on the
+    // dialog's async "close" event, which some embedded browsers never fire.
+    const finish = (confirmed) => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      resolve(confirmed);
+    };
+
+    const dialog = h(
+      'dialog',
+      {
+        class: 'c-dialog c-dialog--sm',
+        role: 'alertdialog',
+        'aria-labelledby': `${id}-title`,
+        'aria-describedby': message ? `${id}-text` : null,
+      },
+      h(
+        'div',
+        { class: 'c-dialog__body c-confirm' },
+        h('h2', { class: 'c-dialog__title', id: `${id}-title` }, title),
+        message ? h('p', { class: 'c-confirm__text', id: `${id}-text` }, message) : null,
+      ),
+      h(
+        'div',
+        { class: 'c-dialog__foot c-confirm__foot' },
+        // Cancel gets focus first, so pressing Enter by accident does nothing harmful.
+        h('button', { class: 'c-btn c-btn--ghost', type: 'button', autofocus: true, onClick: () => finish(false) }, cancelText),
+        h('button', { class: `c-btn c-btn--${tone}`, type: 'button', onClick: () => finish(true) }, confirmText),
+      ),
+    );
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        finish(false);
+      }
+    });
+    dialog.addEventListener('click', (e) => e.target === dialog && finish(false)); // backdrop
+    dialog.addEventListener('close', () => finish(false)); // any other way it gets closed
+
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+
+const confirmLogout = async () => {
+  const ok = await confirmDialog({
+    title: 'Log out?',
+    message: 'You will need to enter your email and password again to get back in.',
+    confirmText: 'Log out',
+  });
+  if (ok) logout();
+};
+
 /** Fill the header's user area with avatar, name and a logout button. */
 export const mountHeaderUser = (user) => {
   const slot = qs('[data-header-user]');
@@ -25,7 +92,7 @@ export const mountHeaderUser = (user) => {
       h('br'),
       h('span', { class: 'c-header__role' }, user.role[0].toUpperCase() + user.role.slice(1)),
     ),
-    h('button', { class: 'c-btn c-btn--ghost c-btn--sm', type: 'button', onClick: logout }, 'Log out'),
+    h('button', { class: 'c-btn c-btn--ghost c-btn--sm', type: 'button', onClick: confirmLogout }, 'Log out'),
   );
 };
 
