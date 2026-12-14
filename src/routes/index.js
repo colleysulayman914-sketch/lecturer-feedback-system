@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
 import { status } from '../utils/status.js';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware.js';
