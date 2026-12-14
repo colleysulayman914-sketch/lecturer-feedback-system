@@ -95,6 +95,7 @@ const seed = async ({ reset = true } = {}) => {
       '(existing rows left unchanged).',
   );
   logger.info(`Log in as admin@uni.test, g.hopper@uni.test or sam@uni.test with password "${PASSWORD}".`);
+  return added;
 };
 
 export { seed as seedDemo };

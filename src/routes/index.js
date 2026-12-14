@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
+import { status } from '../utils/status.js';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.js';
 import * as s from '../validators/schemas.js';
@@ -60,7 +61,7 @@ const reportRoutes = Router()
   .get('/modules/:id', byId, reports.moduleDetail);
 
 export const apiRouter = Router()
-  .get('/health', (_req, res) => res.json({ status: 'ok' }))
+  .get('/health', (_req, res) => res.json({ status: 'ok', ...status }))
   .use('/auth', authRoutes)
   .use('/users', userRoutes)
   .use('/modules', moduleRoutes)

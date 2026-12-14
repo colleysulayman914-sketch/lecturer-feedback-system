@@ -3,6 +3,7 @@ import { env } from './config/env.js';
 import { pool } from './config/db.js';
 import { initSchema } from './db/init.js';
 import { logger } from './utils/logger.js';
+import { setSeedStatus } from './utils/status.js';
 
 const start = async () => {
   // Creates tables if they don't exist yet (safe to run on every boot).
@@ -14,13 +15,16 @@ const start = async () => {
   if (['true', '1', 'yes'].includes(seedFlag)) {
     try {
       const { seedDemo } = await import('./db/seed.js');
-      await seedDemo({ reset: false });
+      const added = await seedDemo({ reset: false });
+      setSeedStatus('ok', `added ${added.users} users, ${added.modules} modules, ${added.feedback} feedback`);
     } catch (err) {
       // Don't take the API down because of demo data; just report it clearly.
       logger.error('Demo seed failed (SEED_DEMO is on):', err.message);
+      setSeedStatus('failed', err.message);
     }
   } else {
     logger.info(`Demo seed skipped (SEED_DEMO=${JSON.stringify(process.env.SEED_DEMO ?? '')})`);
+    setSeedStatus('skipped', `SEED_DEMO=${JSON.stringify(process.env.SEED_DEMO ?? '')}`);
   }
 
   const server = createApp().listen(env.port, () => {
