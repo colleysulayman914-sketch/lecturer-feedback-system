@@ -4,6 +4,7 @@
  * All demo accounts share the password in SEED_PASSWORD (default: Password123!).
  */
 import bcrypt from 'bcryptjs';
+import { pathToFileURL } from 'node:url';
 import { pool, withTransaction } from '../config/db.js';
 import { initSchema } from './init.js';
 import { logger } from '../utils/logger.js';
@@ -78,9 +79,14 @@ const seed = async () => {
   logger.info(`Log in as admin@uni.test, g.hopper@uni.test or sam@uni.test with password "${PASSWORD}".`);
 };
 
-seed()
-  .catch((err) => {
-    logger.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => pool.end());
+export { seed as seedDemo };
+
+// Run directly: `npm run db:seed` (wipes and reloads everything)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  seed()
+    .catch((err) => {
+      logger.error(err);
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
+}

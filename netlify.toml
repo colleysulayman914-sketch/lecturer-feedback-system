@@ -6,8 +6,7 @@
 
 [[redirects]]
   from = "/api/*"
-  # TODO: replace with your Render service URL
-  to = "https://lectern-api.onrender.com/api/:splat"
+  to = "https://lecturer-feedback-system.onrender.com/api/:splat"
   status = 200
   force = true
 

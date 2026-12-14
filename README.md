@@ -6,7 +6,8 @@ Lectern is a full-stack web app where **students log in and rate their lecturers
 
 > Final project, Full-Stack Web Application. Built with Node.js, Express, PostgreSQL and vanilla HTML, CSS and JS.
 
-**Live demo:** _add your Netlify / Render links here_
+**Live demo:** https://lecturer-feedback-system.vercel.app (frontend on Vercel)
+**API:** https://lecturer-feedback-system.onrender.com/api/health (backend on Render; the free plan sleeps when idle, so the first request can take about a minute)
 
 ---
 
@@ -33,7 +34,7 @@ Lectern is a full-stack web app where **students log in and rate their lecturers
 ## Project structure
 
 ```
-├── public/                  # Frontend (served by Express locally, by Netlify in production)
+├── public/                  # Frontend (served by Express locally, by Vercel in production)
 │   ├── index.html           # Landing page
 │   ├── login.html, register.html
 │   ├── student.html, lecturer.html, admin.html
@@ -60,7 +61,8 @@ Lectern is a full-stack web app where **students log in and rate their lecturers
 ├── docs/lectern.postman_collection.json
 ├── docker-compose.yml       # local Postgres (+ test DB)
 ├── render.yaml              # Render blueprint (API + Postgres)
-└── netlify.toml             # Netlify config (frontend + /api proxy + security headers)
+├── public/vercel.json       # Vercel config (/api proxy to Render + security headers)
+└── netlify.toml             # Netlify alternative
 ```
 
 ## Getting started (local)
@@ -143,11 +145,11 @@ Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 
 - **Password hashing:** bcrypt (12 rounds). Hashes are never returned by the API. Failed logins take the same time whether or not the email exists.
 - **SQL injection:** every query is parameterised (`$1, $2…`); no SQL is built from user input.
-- **XSS:** the frontend never puts user content into `innerHTML`. Everything goes through `textContent` (the `h()` helper in `dom.js`). A strict Content-Security-Policy (helmet, and Netlify headers) blocks inline scripts.
+- **XSS:** the frontend never puts user content into `innerHTML`. Everything goes through `textContent` (the `h()` helper in `dom.js`). A strict Content-Security-Policy (helmet, and Vercel headers) blocks inline scripts.
 - **Input validation:** zod schemas on every body and param (types, lengths, 1 to 5 score range), plus database `CHECK` constraints.
 - **Authorization:** JWT with role checks on every route. The user is re-loaded on each request, so deleted users and changed roles take effect immediately. Students can't pick their own role at sign-up.
 - **Brute force:** login and register are rate-limited (20 requests per 15 minutes per IP).
-- **Other:** helmet security headers, 20 kb JSON body limit, no stack traces in production, open-redirect-safe `?next=` handling, HTTPS on Render and Netlify.
+- **Other:** helmet security headers, 20 kb JSON body limit, no stack traces in production, open-redirect-safe `?next=` handling, HTTPS on Render and Vercel.
 
 ## Deployment
 
@@ -155,14 +157,24 @@ Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 
 1. Push this repo to GitHub.
 2. In Render, go to **New → Blueprint**, select the repo, and Render reads [`render.yaml`](render.yaml). This creates the web service and a free Postgres database, generates `JWT_SECRET`, and wires up `DATABASE_URL`.
-3. Tables are created automatically on first boot. To load demo data, open the service's **Shell** and run `npm run db:seed` (this **wipes** existing data).
+3. Tables are created automatically on first boot. With `SEED_DEMO=true` (set in `render.yaml`), the demo accounts and modules are loaded on startup **only if the database has no users yet**, so real data is never wiped. The free plan has no Shell, so this replaces `npm run db:seed`.
 4. Your app is live at `https://<service>.onrender.com`. Express also serves the frontend there.
 
-### Frontend on Netlify
+### Frontend on Vercel
 
-1. In [`netlify.toml`](netlify.toml), replace the `/api/*` redirect target with your Render URL.
-2. In Netlify, go to **Add new site → Import from Git**, choose the repo, and leave the build command empty. The publish directory `public` comes from `netlify.toml`.
-3. Netlify proxies `/api/*` to Render, so the browser talks to a single HTTPS origin (no CORS setup needed).
+The frontend is the static `public/` folder. [`public/vercel.json`](public/vercel.json) rewrites `/api/*` to the Render URL, so the browser talks to a single HTTPS origin (no CORS setup needed). It also sets the security headers.
+
+```bash
+npm i -g vercel
+vercel login
+vercel deploy public --prod
+```
+
+Deploy the `public` folder, not the repo root: at the root, Vercel detects Express and `render.yaml` and tries to run the API itself.
+
+### Alternative: Netlify
+
+[`netlify.toml`](netlify.toml) does the same for Netlify: it publishes `public/` and proxies `/api/*` to Render.
 
 ## Testing
 
