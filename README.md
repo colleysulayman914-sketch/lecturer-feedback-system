@@ -167,10 +167,12 @@ The frontend is the static `public/` folder. [`public/vercel.json`](public/verce
 ```bash
 npm i -g vercel
 vercel login
-vercel deploy public --prod
+cd public
+vercel build --prod             # applies vercel.json (rewrites + headers) into .vercel/output
+vercel deploy --prebuilt --prod
 ```
 
-Deploy the `public` folder, not the repo root: at the root, Vercel detects Express and `render.yaml` and tries to run the API itself.
+Deploy from the `public` folder, not the repo root: at the root, Vercel detects Express and `render.yaml` and tries to run the API itself. Use `--prebuilt`, because a plain remote build skipped the `vercel.json` rewrites.
 
 ### Alternative: Netlify
 
