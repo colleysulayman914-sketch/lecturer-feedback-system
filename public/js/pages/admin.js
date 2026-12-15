@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { h, qs, render, toast, showError, withBusy, greeting, formatDate } from '../dom.js';
+import { h, qs, render, toast, showError, withBusy, greeting, formatDate, icon } from '../dom.js';
 import { requireRole } from '../session.js';
 import { mountHeaderUser, watchHeaderScroll, confirmDialog } from '../components.js';
 import { loadReport } from '../reports.js';
@@ -41,12 +41,20 @@ const wireDialog = (dialog) => {
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
 };
 
-const actionButtons = (onEdit, onDelete) =>
+/** Icon-only Edit / Delete buttons. `name` labels them for screen readers and the hover tooltip. */
+const iconButton = (iconName, label, variant, onClick) =>
+  h('button', { class: `c-btn c-btn--icon c-btn--${variant}`, type: 'button', 'aria-label': label, title: label, onClick }, icon(iconName));
+
+const actionButtons = (name, onEdit, onDelete) =>
   h(
     'td',
     { class: 'c-table__actions' },
-    h('button', { class: 'c-btn c-btn--ghost c-btn--sm', type: 'button', onClick: onEdit }, 'Edit'),
-    h('button', { class: 'c-btn c-btn--danger c-btn--sm', type: 'button', onClick: onDelete }, 'Delete'),
+    h(
+      'div',
+      { class: 'c-table__action-group' },
+      iconButton('edit', `Edit ${name}`, 'ghost', onEdit),
+      iconButton('trash', `Delete ${name}`, 'danger', onDelete),
+    ),
   );
 
 const emptyRow = (cols, text) => h('tr', {}, h('td', { colspan: cols, class: 'u-muted' }, text));
@@ -88,6 +96,7 @@ const loadModules = async () => {
               h('td', {}, m.semester ?? '–'),
               h('td', {}, h('span', { class: `c-chip ${m.is_open ? 'c-chip--success' : ''}` }, m.is_open ? 'Open' : 'Closed')),
               actionButtons(
+                m.code,
                 () => openModuleDialog(m),
                 () => deleteModule(m),
               ),
@@ -199,6 +208,7 @@ const loadUsers = async () => {
               h('td', {}, roleChip(u.role)),
               h('td', {}, formatDate(u.created_at)),
               actionButtons(
+                u.name,
                 () => openUserDialog(u),
                 () => deleteUser(u),
               ),

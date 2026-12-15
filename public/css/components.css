@@ -1072,8 +1072,22 @@ textarea.c-input {
   text-align: right;
 }
 
-.c-table__actions .c-btn + .c-btn {
-  margin-left: var(--space-2);
+.c-table__action-group {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+/* Square icon-only button (needs an aria-label) */
+.c-btn--icon {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-md);
+}
+
+.c-btn--icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* ========== #TABS ========== */
