@@ -21,14 +21,12 @@ export const create = async (req, res) => {
   res.status(201).json({ user });
 };
 
-/** PUT /api/users/:id (admin) */
+/** PUT /api/users/:id (admin). Admins cannot edit their own account. */
 export const update = async (req, res) => {
   const { id } = req.params;
   const { password, ...rest } = req.body;
 
-  if (id === req.user.id && rest.role && rest.role !== 'admin') {
-    throw badRequest('You cannot remove your own admin role');
-  }
+  if (id === req.user.id) throw badRequest('You cannot edit your own account');
 
   const passwordHash = password ? await bcrypt.hash(password, env.bcryptRounds) : undefined;
   const user = await User.update(id, { ...rest, passwordHash });

@@ -22,11 +22,6 @@ export const saveSession = ({ token, user }) => {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 };
 
-/** Replace the stored user (e.g. after editing your own name or email); the token stays valid. */
-export const updateStoredUser = (user) => {
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-};
-
 export const clearSession = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
