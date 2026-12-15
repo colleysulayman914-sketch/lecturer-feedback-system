@@ -1,7 +1,7 @@
 import { api } from '../api.js';
-import { h, qs, render, toast, showError, withBusy, greeting, formatDate, icon } from '../dom.js';
+import { h, qs, render, toast, showError, withBusy, greeting, formatDate } from '../dom.js';
 import { requireRole } from '../session.js';
-import { mountHeaderUser, watchHeaderScroll, confirmDialog } from '../components.js';
+import { mountHeaderUser, watchHeaderScroll, confirmDialog, actionMenu } from '../components.js';
 import { loadReport } from '../reports.js';
 
 const user = requireRole('admin');
@@ -41,20 +41,15 @@ const wireDialog = (dialog) => {
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
 };
 
-/** Icon-only Edit / Delete buttons. `name` labels them for screen readers and the hover tooltip. */
-const iconButton = (iconName, label, variant, onClick) =>
-  h('button', { class: `c-btn c-btn--icon c-btn--${variant}`, type: 'button', 'aria-label': label, title: label, onClick }, icon(iconName));
-
+/** One ⋮ button per row that opens an Edit / Delete menu. `name` labels it, e.g. "Actions for WEB201". */
 const actionButtons = (name, onEdit, onDelete) =>
   h(
     'td',
     { class: 'c-table__actions' },
-    h(
-      'div',
-      { class: 'c-table__action-group' },
-      iconButton('edit', `Edit ${name}`, 'ghost', onEdit),
-      iconButton('trash', `Delete ${name}`, 'danger', onDelete),
-    ),
+    actionMenu(`Actions for ${name}`, [
+      { label: 'Edit', icon: 'edit', onSelect: onEdit },
+      { label: 'Delete', icon: 'trash', onSelect: onDelete, danger: true },
+    ]),
   );
 
 const emptyRow = (cols, text) => h('tr', {}, h('td', { colspan: cols, class: 'u-muted' }, text));

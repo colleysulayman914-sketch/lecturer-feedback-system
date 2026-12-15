@@ -1072,9 +1072,61 @@ textarea.c-input {
   text-align: right;
 }
 
-.c-table__action-group {
+.c-menu-wrap {
   display: inline-flex;
+}
+
+/* ========== #MENU (actionMenu in components.js: a popover list of actions) ========== */
+
+.c-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 10rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 12px 32px rgb(11 26 51 / 0.14);
+}
+
+.c-menu__item {
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.c-menu__item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-muted);
+}
+
+.c-menu__item:hover,
+.c-menu__item:focus-visible {
+  background: var(--color-bg);
+  outline: none;
+}
+
+.c-menu__item--danger,
+.c-menu__item--danger svg {
+  color: var(--color-danger);
+}
+
+.c-menu__item--danger:hover,
+.c-menu__item--danger:focus-visible {
+  background: var(--color-danger-bg);
 }
 
 /* Square icon-only button (needs an aria-label) */

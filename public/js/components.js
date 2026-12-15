@@ -79,6 +79,96 @@ const confirmLogout = async () => {
   if (ok) logout();
 };
 
+let menuCount = 0;
+
+/**
+ * "More" (⋮) button that opens a small menu of row actions.
+ * Built on the native Popover API: it sits in the top layer (never clipped by a
+ * scrolling table) and closes on Esc or a click outside for free.
+ * @param {string} label  accessible name, e.g. "Actions for WEB201"
+ * @param {{label: string, icon: string, onSelect: Function, danger?: boolean}[]} items
+ */
+export const actionMenu = (label, items) => {
+  const id = `menu-${(menuCount += 1)}`;
+
+  const trigger = h(
+    'button',
+    {
+      class: 'c-btn c-btn--icon c-btn--ghost',
+      type: 'button',
+      'aria-label': label,
+      title: label,
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      'aria-controls': id,
+      popovertarget: id,
+    },
+    icon('more'),
+  );
+
+  const menuItems = items.map((item) =>
+    h(
+      'button',
+      {
+        class: `c-menu__item${item.danger ? ' c-menu__item--danger' : ''}`,
+        type: 'button',
+        role: 'menuitem',
+        tabindex: '-1',
+        onClick: () => {
+          menu.hidePopover();
+          item.onSelect();
+        },
+      },
+      icon(item.icon),
+      h('span', {}, item.label),
+    ),
+  );
+
+  const menu = h('div', { class: 'c-menu', id, role: 'menu', popover: 'auto', 'aria-label': label }, menuItems);
+
+  // Place the menu under the button, right-aligned; flip above if there is no room below.
+  const place = () => {
+    const r = trigger.getBoundingClientRect();
+    const gap = 6;
+    const fitsBelow = r.bottom + gap + menu.offsetHeight <= window.innerHeight;
+    Object.assign(menu.style, {
+      top: `${fitsBelow ? r.bottom + gap : r.top - gap - menu.offsetHeight}px`,
+      left: `${Math.max(8, r.right - menu.offsetWidth)}px`,
+    });
+  };
+  const closeOnScroll = () => menu.hidePopover();
+
+  menu.addEventListener('toggle', (e) => {
+    const open = e.newState === 'open';
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      place();
+      menuItems[0]?.focus();
+      window.addEventListener('scroll', closeOnScroll, { capture: true, once: true });
+      window.addEventListener('resize', closeOnScroll, { once: true });
+    } else {
+      window.removeEventListener('scroll', closeOnScroll, { capture: true });
+      window.removeEventListener('resize', closeOnScroll);
+      if (menu.contains(document.activeElement) || document.activeElement === document.body) trigger.focus();
+    }
+  });
+
+  // Arrow keys move between items; Tab closes the menu.
+  menu.addEventListener('keydown', (e) => {
+    const i = menuItems.indexOf(document.activeElement);
+    const last = menuItems.length - 1;
+    const go = { ArrowDown: i >= last ? 0 : i + 1, ArrowUp: i <= 0 ? last : i - 1, Home: 0, End: last }[e.key];
+    if (go !== undefined) {
+      e.preventDefault();
+      menuItems[go].focus();
+    } else if (e.key === 'Tab') {
+      menu.hidePopover();
+    }
+  });
+
+  return h('div', { class: 'c-menu-wrap' }, trigger, menu);
+};
+
 /** Fill the header's user area with avatar, name and a logout button. */
 export const mountHeaderUser = (user) => {
   const slot = qs('[data-header-user]');
