@@ -317,3 +317,115 @@ describe('users (admin) and cleanup', () => {
     assert.ok(res.body.error);
   });
 });
+
+describe('pagination (10 per page by default)', () => {
+  const page = (path, who = 'admin') => request(app).get(path).set(auth(who));
+
+  before(async () => {
+    // A lecturer with 12 modules, and 12 students who each comment on the first one.
+    ids.pagerLecturer = await makeUser('Pager Lecturer', 'pager@test.io', 'lecturer');
+    tokens.pagerLecturer = await login('pager@test.io');
+    ids.pagerModules = [];
+    for (let i = 1; i <= 12; i += 1) {
+      const { rows } = await pool.query(
+        'INSERT INTO modules (code, title, lecturer_id) VALUES ($1, $2, $3) RETURNING id',
+        [`PG${String(i).padStart(2, '0')}`, `Paged module ${i}`, ids.pagerLecturer],
+      );
+      ids.pagerModules.push(rows[0].id);
+    }
+    for (let i = 1; i <= 12; i += 1) {
+      const studentId = await makeUser(`Pager Student ${i}`, `pager-s${i}@test.io`, 'student');
+      await pool.query(
+        `INSERT INTO feedback (module_id, student_id, clarity, engagement, preparation, support, overall, comment)
+         VALUES ($1, $2, 4, 4, 4, 4, $3, $4)`,
+        [ids.pagerModules[0], studentId, (i % 5) + 1, `Comment ${i}`],
+      );
+    }
+    tokens.pagerStudent = await login('pager-s1@test.io');
+  });
+
+  test('modules come 10 per page with page info', async () => {
+    const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM modules');
+    const res = await page('/api/modules');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.modules.length, 10);
+    assert.deepEqual(res.body.pagination, {
+      page: 1,
+      limit: 10,
+      total: rows[0].n,
+      totalPages: Math.ceil(rows[0].n / 10),
+    });
+  });
+
+  test('page 2 holds the rest, with no overlap', async () => {
+    const [first, second] = await Promise.all([page('/api/modules?page=1'), page('/api/modules?page=2')]);
+    const total = first.body.pagination.total;
+    assert.equal(second.body.modules.length, total - 10);
+    const firstIds = new Set(first.body.modules.map((m) => m.id));
+    assert.ok(second.body.modules.every((m) => !firstIds.has(m.id)));
+  });
+
+  test('a page past the end is empty, not an error', async () => {
+    const res = await page('/api/modules?page=99');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.modules.length, 0);
+  });
+
+  test('limit can be changed within 1-100; bad values are rejected', async () => {
+    assert.equal((await page('/api/modules?limit=5')).body.modules.length, 5);
+    for (const bad of ['limit=0', 'limit=101', 'page=0', 'page=abc', 'limit=2.5']) {
+      assert.equal((await page(`/api/modules?${bad}`)).status, 400, bad);
+    }
+  });
+
+  test("lecturers page through only their own modules", async () => {
+    const res = await page('/api/modules?page=2', 'pagerLecturer');
+    assert.equal(res.body.pagination.total, 12);
+    assert.equal(res.body.modules.length, 2);
+    assert.ok(res.body.modules.every((m) => m.lecturer_id === ids.pagerLecturer));
+  });
+
+  test('student counts cover every module, on any page', async () => {
+    const res = await page('/api/modules?page=2', 'pagerStudent');
+    const { rows } = await pool.query('SELECT COUNT(*) FILTER (WHERE is_open)::int AS open FROM modules');
+    assert.equal(res.body.counts.rated, 1);
+    assert.equal(res.body.counts.open, rows[0].open);
+    assert.equal(res.body.counts.todo, rows[0].open - 1);
+    // Open modules still to rate come first.
+    const first = await page('/api/modules', 'pagerStudent');
+    assert.equal(first.body.modules[0].feedback_id, null);
+    assert.equal(first.body.modules[0].is_open, true);
+  });
+
+  test('users page with a role filter', async () => {
+    const res = await page('/api/users?role=student&limit=5&page=2');
+    const { rows } = await pool.query("SELECT COUNT(*)::int AS n FROM users WHERE role = 'student'");
+    assert.equal(res.status, 200);
+    assert.equal(res.body.users.length, 5);
+    assert.equal(res.body.pagination.total, rows[0].n);
+    assert.ok(res.body.users.every((u) => u.role === 'student'));
+  });
+
+  test('summary totals cover every module; the module list is one page', async () => {
+    const res = await page('/api/reports/summary', 'pagerLecturer');
+    assert.equal(res.body.modules.length, 10);
+    assert.equal(res.body.totals.modules, 12);
+    assert.equal(res.body.totals.responses, 12);
+    assert.equal(res.body.pagination.total, 12);
+  });
+
+  test('comments page through, newest first', async () => {
+    const id = ids.pagerModules[0];
+    const detail = await page(`/api/reports/modules/${id}`, 'pagerLecturer');
+    assert.equal(detail.body.comments.length, 10);
+    assert.equal(detail.body.pagination.total, 12);
+
+    const rest = await page(`/api/reports/modules/${id}/comments?page=2`, 'pagerLecturer');
+    assert.equal(rest.status, 200);
+    assert.equal(rest.body.comments.length, 2);
+    assert.ok(!JSON.stringify(rest.body).includes('pager-s'), 'still anonymous');
+
+    const other = await page(`/api/reports/modules/${id}/comments`, 'lecturer');
+    assert.equal(other.status, 403);
+  });
+});

@@ -9,6 +9,9 @@ import {
   commentList,
   emptyState,
   skeletons,
+  pager,
+  pagerSlot,
+  scrollToList,
 } from './components.js';
 
 /** Build (once) a dialog used to show one module's detailed report. */
@@ -42,7 +45,7 @@ const openDetail = async (moduleId) => {
   detail.dialog.showModal();
 
   try {
-    const { module, stats, distribution, comments } = await api.moduleReport(moduleId);
+    const { module, stats, distribution, comments, pagination } = await api.moduleReport(moduleId);
     detail.title.textContent = `${module.code} · ${module.title}`;
     detail.sub.textContent = `${module.lecturer_name ?? 'No lecturer'} · ${stats.responses} response${stats.responses === 1 ? '' : 's'}`;
     render(
@@ -53,8 +56,8 @@ const openDetail = async (moduleId) => {
             criteriaBars(stats),
             h('h3', { class: 'c-section-title' }, 'Overall score distribution'),
             distributionBars(distribution),
-            h('h3', { class: 'c-section-title' }, `Comments (${comments.length})`),
-            commentList(comments),
+            h('h3', { class: 'c-section-title' }, `Comments (${pagination.total})`),
+            commentsSection(moduleId, comments, pagination),
           ]
         : emptyState('No feedback yet', 'Results appear here as soon as students submit feedback.'),
     );
@@ -62,6 +65,27 @@ const openDetail = async (moduleId) => {
     detail.dialog.close();
     toast(err.message, { error: true });
   }
+};
+
+/** Comments with their own pager; changing page only reloads the comments. */
+const commentsSection = (moduleId, comments, pagination) => {
+  const section = h('div', { class: 'c-report-comments' });
+  const show = (items, paging) =>
+    render(
+      section,
+      commentList(items),
+      pager(paging, async (page) => {
+        try {
+          const next = await api.moduleComments(moduleId, { page });
+          show(next.comments, next.pagination);
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+          toast(err.message, { error: true });
+        }
+      }, 'Comments'),
+    );
+  show(comments, pagination);
+  return section;
 };
 
 const moduleRow = (m, { showLecturer }) =>
@@ -97,12 +121,16 @@ const moduleRow = (m, { showLecturer }) =>
 
 /**
  * Render the summary report into the given containers.
+ * Totals cover every module; the module cards are one page (10) at a time.
  * @param {{kpis: Element, criteria: Element, modules: Element, showLecturer?: boolean}} els
+ * @param {number} [page]
  */
-export const loadReport = async ({ kpis, criteria, modules, showLecturer = false }) => {
+export const loadReport = async (els, page = 1) => {
+  const { kpis, criteria, modules, showLecturer = false } = els;
   render(modules, skeletons(3));
   try {
-    const { totals, modules: rows } = await api.summary();
+    const { totals, modules: rows, pagination } = await api.summary({ page });
+    if (!rows.length && page > 1) return loadReport(els, page - 1);
 
     render(
       kpis,
@@ -123,6 +151,10 @@ export const loadReport = async ({ kpis, criteria, modules, showLecturer = false
       rows.length
         ? rows.map((m) => moduleRow(m, { showLecturer }))
         : emptyState('No modules', showLecturer ? 'Create a module to get started.' : 'You have not been assigned any modules yet.'),
+    );
+    render(
+      pagerSlot(modules),
+      pager(pagination, (n) => loadReport(els, n).then(() => scrollToList(modules)), 'Modules'),
     );
   } catch (err) {
     render(modules, emptyState('Could not load results', err.message));

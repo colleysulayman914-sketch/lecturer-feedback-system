@@ -121,7 +121,7 @@ Base URL: `/api`. Send JSON, and send `Authorization: Bearer <token>` on protect
 | POST | `/auth/register` | public | Create a student account and return a token |
 | POST | `/auth/login` | public | Log in and return a token and the user |
 | GET | `/auth/me` | any | Current user |
-| GET | `/modules` | any | Students get their feedback status; lecturers get only their own modules |
+| GET | `/modules?page=` | any | Paged. Students get their feedback status (to-do first) and `counts`; lecturers get only their own modules |
 | GET | `/modules/:id` | any | One module |
 | POST | `/modules` | admin | Create a module |
 | PUT | `/modules/:id` | admin | Update a module (title, lecturer, open/closed, …) |
@@ -130,13 +130,17 @@ Base URL: `/api`. Send JSON, and send `Authorization: Bearer <token>` on protect
 | POST | `/feedback` | student | Give feedback (once per module, module must be open) |
 | PUT | `/feedback/:id` | student (owner) | Edit own feedback |
 | DELETE | `/feedback/:id` | owner / admin | Delete feedback |
-| GET | `/reports/summary` | lecturer / admin | Averages per module plus totals |
-| GET | `/reports/modules/:id` | owning lecturer / admin | Criteria averages, distribution, anonymous comments |
-| GET | `/users?role=` | admin | List accounts |
+| GET | `/reports/summary?page=` | lecturer / admin | Paged averages per module, plus totals over all modules |
+| GET | `/reports/modules/:id` | owning lecturer / admin | Criteria averages, distribution, first page of anonymous comments |
+| GET | `/reports/modules/:id/comments?page=` | owning lecturer / admin | Paged anonymous comments |
+| GET | `/users?role=&page=` | admin | Paged list of accounts, optionally one role |
 | POST | `/users` | admin | Create a student, lecturer or admin account |
 | PUT | `/users/:id` | admin | Update an account (optionally reset the password) |
 | DELETE | `/users/:id` | admin | Delete an account |
 | GET | `/health` | public | Health check |
+
+**Pagination:** list endpoints take `?page=1&limit=10` (both optional; `limit` is 1 to 100, default 10) and return the page plus
+`"pagination": { "page": 1, "limit": 10, "total": 23, "totalPages": 3 }`. A page past the end is empty, not an error.
 
 Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 

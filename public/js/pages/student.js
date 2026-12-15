@@ -11,12 +11,18 @@ import {
   skeletons,
   stars,
   watchHeaderScroll,
+  pager,
+  pagerSlot,
+  scrollToList,
 } from '../components.js';
 
 const user = requireRole('student');
 
 const state = {
   modules: [],
+  counts: { open: 0, rated: 0, todo: 0 },
+  pagination: null,
+  page: 1,
   feedbackById: new Map(),
   editing: null, // { module, feedback? }
 };
@@ -31,15 +37,14 @@ const alertEl = qs('[data-alert]', els.form);
 
 /* ---------- Rendering ---------- */
 
+// Counts come from the server so they cover every module, not just this page.
 const renderKpis = () => {
-  const open = state.modules.filter((m) => m.is_open);
-  const done = state.modules.filter((m) => m.feedback_id).length;
-  const todo = open.filter((m) => !m.feedback_id).length;
+  const { open, rated, todo } = state.counts;
   render(
     els.kpis,
     kpi('Feedback still to give', todo, todo === 1 ? 'module' : 'modules', { dark: true }),
-    kpi('Feedback given', done, `of ${state.modules.length}`),
-    kpi('Open for feedback', open.length, 'modules'),
+    kpi('Feedback given', rated, `of ${state.pagination?.total ?? 0}`),
+    kpi('Open for feedback', open, 'modules'),
   );
 };
 
@@ -87,10 +92,8 @@ const renderModules = () => {
     render(els.modules, emptyState('No modules yet', 'Your modules will show up here once your faculty adds them.'));
     return;
   }
-  // Open modules without feedback first: that's what the student needs to act on.
-  const rank = (m) => (m.is_open && !m.feedback_id ? 0 : m.feedback_id ? 1 : 2);
-  const sorted = [...state.modules].sort((a, b) => rank(a) - rank(b) || a.code.localeCompare(b.code));
-  render(els.modules, sorted.map(moduleCard));
+  // The server already orders them: open modules without feedback first, then rated, then closed.
+  render(els.modules, state.modules.map(moduleCard));
 };
 
 /* ---------- Rating inputs ---------- */
@@ -225,12 +228,28 @@ qs('[data-delete]').addEventListener('click', async (event) => {
 
 /* ---------- Data ---------- */
 
-const load = async () => {
-  const [{ modules }, { feedback }] = await Promise.all([api.modules(), api.myFeedback()]);
-  state.modules = modules;
+/** Load one page of modules (default: the page already showing, e.g. after giving feedback). */
+const load = async (page = state.page) => {
+  const [{ modules, counts, pagination }, { feedback }] = await Promise.all([
+    api.modules({ page }),
+    api.myFeedback(),
+  ]);
+  if (!modules.length && page > 1) return load(page - 1);
+  Object.assign(state, { modules, counts, pagination, page: pagination.page });
   state.feedbackById = new Map(feedback.map((f) => [f.id, f]));
   renderKpis();
   renderModules();
+  render(
+    pagerSlot(els.modules),
+    pager(
+      pagination,
+      (n) =>
+        load(n)
+          .then(() => scrollToList(els.modules))
+          .catch((err) => toast(err.message, { error: true })),
+      'Modules',
+    ),
+  );
 };
 
 if (user) {

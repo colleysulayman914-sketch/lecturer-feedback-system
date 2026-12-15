@@ -1,6 +1,7 @@
 import * as Module from '../models/module.model.js';
 import * as User from '../models/user.model.js';
 import { badRequest, notFound } from '../utils/httpError.js';
+import { pageMeta, toLimitOffset } from '../utils/pagination.js';
 
 const assertLecturer = async (lecturerId) => {
   if (lecturerId == null) return;
@@ -9,17 +10,22 @@ const assertLecturer = async (lecturerId) => {
 };
 
 /**
- * GET /api/modules
- * Students also get `feedback_id` so the UI knows which modules they have rated.
+ * GET /api/modules?page=1&limit=10
+ * Students also get `feedback_id` so the UI knows which modules they have rated,
+ * plus `counts` (open / rated / to do) across all modules for the dashboard.
  * Lecturers only see the modules they teach.
  */
 export const list = async (req, res) => {
   const { role, id } = req.user;
-  let modules;
-  if (role === 'student') modules = await Module.listForStudent(id);
-  else if (role === 'lecturer') modules = (await Module.list()).filter((m) => m.lecturer_id === id);
-  else modules = await Module.list();
-  res.json({ modules });
+  const paging = toLimitOffset(req.validatedQuery);
+
+  if (role === 'student') {
+    const { rows, total, counts } = await Module.listForStudent(id, paging);
+    return res.json({ modules: rows, counts, pagination: pageMeta(req.validatedQuery, total) });
+  }
+
+  const { rows, total } = await Module.list({ ...paging, lecturerId: role === 'lecturer' ? id : null });
+  res.json({ modules: rows, pagination: pageMeta(req.validatedQuery, total) });
 };
 
 /** GET /api/modules/:id */

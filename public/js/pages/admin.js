@@ -1,12 +1,20 @@
 import { api } from '../api.js';
 import { h, qs, render, toast, showError, withBusy, greeting, formatDate } from '../dom.js';
 import { requireRole } from '../session.js';
-import { mountHeaderUser, watchHeaderScroll, confirmDialog, actionMenu } from '../components.js';
+import { mountHeaderUser, watchHeaderScroll, confirmDialog, actionMenu, pager, pagerSlot, scrollToList } from '../components.js';
 import { loadReport } from '../reports.js';
 
 const user = requireRole('admin');
 
-const state = { modules: [], lecturers: [], users: [], editingModule: null, editingUser: null };
+const state = {
+  modules: [],
+  lecturers: [],
+  users: [],
+  editingModule: null,
+  editingUser: null,
+  modulePage: 1,
+  userPage: 1,
+};
 
 /* ---------- Tabs (accessible: arrow keys move between tabs) ---------- */
 
@@ -72,12 +80,26 @@ const moduleForm = qs('#module-form');
 const moduleAlert = qs('[data-alert]', moduleForm);
 wireDialog(moduleDialog);
 
-const loadModules = async () => {
+const moduleTable = moduleRows.closest('.c-table-wrap');
+
+/** Load one page of modules (default: the page already showing, e.g. after an edit). */
+const loadModules = async (page = state.modulePage) => {
   render(moduleRows, emptyRow(6, 'Loading…'));
   try {
-    const [{ modules }, { users: lecturers }] = await Promise.all([api.modules(), api.users('lecturer')]);
+    const [{ modules, pagination }, { users: lecturers }] = await Promise.all([
+      api.modules({ page }),
+      // Every lecturer, for the "Assigned lecturer" dropdown (the API caps a page at 100).
+      api.users({ role: 'lecturer', limit: 100 }),
+    ]);
+    // Deleting the last module on a page leaves it empty: step back one page.
+    if (!modules.length && page > 1) return loadModules(page - 1);
+    state.modulePage = pagination.page;
     state.modules = modules;
     state.lecturers = lecturers;
+    render(
+      pagerSlot(moduleTable),
+      pager(pagination, (n) => loadModules(n).then(() => scrollToList(moduleTable)), 'Modules'),
+    );
     render(
       moduleRows,
       modules.length
@@ -186,11 +208,20 @@ wireDialog(userDialog);
 const roleChip = (role) =>
   h('span', { class: `c-chip ${{ admin: 'c-chip--info', lecturer: 'c-chip--success' }[role] ?? ''}` }, role);
 
-const loadUsers = async () => {
+const userTable = userRows.closest('.c-table-wrap');
+
+/** Load one page of people for the selected role (default: the page already showing). */
+const loadUsers = async (page = state.userPage) => {
   render(userRows, emptyRow(5, 'Loading…'));
   try {
-    const { users } = await api.users(roleFilter.value);
+    const { users, pagination } = await api.users({ role: roleFilter.value, page });
+    if (!users.length && page > 1) return loadUsers(page - 1);
+    state.userPage = pagination.page;
     state.users = users;
+    render(
+      pagerSlot(userTable),
+      pager(pagination, (n) => loadUsers(n).then(() => scrollToList(userTable)), 'People'),
+    );
     render(
       userRows,
       users.length
@@ -216,7 +247,8 @@ const loadUsers = async () => {
   }
 };
 
-roleFilter.addEventListener('change', loadUsers);
+// A new filter starts again at page 1.
+roleFilter.addEventListener('change', () => loadUsers(1));
 
 const openUserDialog = (person = null) => {
   state.editingUser = person;

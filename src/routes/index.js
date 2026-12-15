@@ -22,6 +22,7 @@ const authLimiter = rateLimit({
 
 const byId = validate(s.idParam, 'params');
 const admin = requireRole('admin');
+const paged = validate(s.pageQuery, 'query');
 
 /* ---------- Auth ---------- */
 const authRoutes = Router()
@@ -40,7 +41,7 @@ const userRoutes = Router()
 /* ---------- Modules ---------- */
 const moduleRoutes = Router()
   .use(requireAuth)
-  .get('/', modules.list)
+  .get('/', paged, modules.list)
   .get('/:id', byId, modules.get)
   .post('/', admin, validate(s.createModuleSchema), modules.create)
   .put('/:id', admin, byId, validate(s.updateModuleSchema), modules.update)
@@ -57,8 +58,9 @@ const feedbackRoutes = Router()
 /* ---------- Reports (lecturer / admin) ---------- */
 const reportRoutes = Router()
   .use(requireAuth, requireRole('lecturer', 'admin'))
-  .get('/summary', reports.summary)
-  .get('/modules/:id', byId, reports.moduleDetail);
+  .get('/summary', paged, reports.summary)
+  .get('/modules/:id', byId, paged, reports.moduleDetail)
+  .get('/modules/:id/comments', byId, paged, reports.moduleComments);
 
 export const apiRouter = Router()
   .get('/health', (_req, res) => res.json({ status: 'ok', ...status }))

@@ -2,10 +2,13 @@ import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import * as User from '../models/user.model.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
+import { pageMeta, toLimitOffset } from '../utils/pagination.js';
 
-/** GET /api/users?role=lecturer (admin) */
+/** GET /api/users?role=lecturer&page=1&limit=10 (admin) */
 export const list = async (req, res) => {
-  res.json({ users: await User.list(req.validatedQuery) });
+  const { role } = req.validatedQuery;
+  const { rows, total } = await User.list({ role, ...toLimitOffset(req.validatedQuery) });
+  res.json({ users: rows, pagination: pageMeta(req.validatedQuery, total) });
 };
 
 /** POST /api/users (admin): create a student, lecturer or admin account. */

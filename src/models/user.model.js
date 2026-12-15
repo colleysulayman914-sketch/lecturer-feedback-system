@@ -13,11 +13,19 @@ export const findById = async (id) => {
   return rows[0] ?? null;
 };
 
-export const list = async ({ role } = {}) => {
-  const { rows } = role
-    ? await query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE role = $1 ORDER BY name`, [role])
-    : await query(`SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY role, name`);
-  return rows;
+/** One page of users (optionally one role) plus the total count. */
+export const list = async ({ role = null, limit = null, offset = 0 } = {}) => {
+  const [{ rows }, { rows: count }] = await Promise.all([
+    query(
+      `SELECT ${PUBLIC_COLUMNS} FROM users
+       WHERE ($1::text IS NULL OR role = $1)
+       ORDER BY role, name, id
+       LIMIT $2 OFFSET $3`,
+      [role, limit, offset],
+    ),
+    query('SELECT COUNT(*)::int AS total FROM users WHERE ($1::text IS NULL OR role = $1)', [role]),
+  ]);
+  return { rows, total: count[0].total };
 };
 
 export const create = async ({ name, email, passwordHash, role }) => {

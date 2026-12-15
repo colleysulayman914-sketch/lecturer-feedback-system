@@ -77,7 +77,7 @@ export const remove = async (id) => {
  * Aggregated, anonymous results for a set of modules.
  * Returns one row per module with averages and response count.
  */
-export const summaryForModules = async (moduleIds) => {
+export const summaryForModules = async (moduleIds, { limit = null, offset = 0 } = {}) => {
   const { rows } = await query(
     `SELECT m.id AS module_id, m.code, m.title, m.semester, m.is_open,
             u.name AS lecturer_name,
@@ -92,10 +92,27 @@ export const summaryForModules = async (moduleIds) => {
      LEFT JOIN feedback f ON f.module_id = m.id
      WHERE m.id = ANY($1::int[])
      GROUP BY m.id, u.name
-     ORDER BY m.code`,
-    [moduleIds],
+     ORDER BY m.code, m.id
+     LIMIT $2 OFFSET $3`,
+    [moduleIds, limit, offset],
   );
   return rows;
+};
+
+/** Averages over every response in a set of modules (for the dashboard totals). */
+export const totalsForModules = async (moduleIds) => {
+  const { rows } = await query(
+    `SELECT COUNT(*)::int                       AS responses,
+            ROUND(AVG(clarity), 2)::float        AS clarity,
+            ROUND(AVG(engagement), 2)::float     AS engagement,
+            ROUND(AVG(preparation), 2)::float    AS preparation,
+            ROUND(AVG(support), 2)::float        AS support,
+            ROUND(AVG(overall), 2)::float        AS overall
+     FROM feedback
+     WHERE module_id = ANY($1::int[])`,
+    [moduleIds],
+  );
+  return rows[0];
 };
 
 /** Distribution of overall ratings (1..5) for a module. */
@@ -115,13 +132,18 @@ export const distributionForModule = async (moduleId) => {
  * Anonymous comments: only the text, overall score and date.
  * Student identity is deliberately not selected.
  */
-export const commentsForModule = async (moduleId) => {
-  const { rows } = await query(
-    `SELECT overall, comment, updated_at
-     FROM feedback
-     WHERE module_id = $1 AND comment IS NOT NULL AND comment <> ''
-     ORDER BY updated_at DESC`,
-    [moduleId],
-  );
-  return rows;
+export const commentsForModule = async (moduleId, { limit = null, offset = 0 } = {}) => {
+  const hasComment = "module_id = $1 AND comment IS NOT NULL AND comment <> ''";
+  const [{ rows }, { rows: count }] = await Promise.all([
+    query(
+      `SELECT overall, comment, updated_at
+       FROM feedback
+       WHERE ${hasComment}
+       ORDER BY updated_at DESC, id DESC
+       LIMIT $2 OFFSET $3`,
+      [moduleId, limit, offset],
+    ),
+    query(`SELECT COUNT(*)::int AS total FROM feedback WHERE ${hasComment}`, [moduleId]),
+  ]);
+  return { rows, total: count[0].total };
 };

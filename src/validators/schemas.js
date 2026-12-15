@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../utils/pagination.js';
 
 const trimmed = (min, max) => z.string().trim().min(min).max(max);
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address'));
@@ -31,7 +32,13 @@ export const createUserSchema = z.object({
 
 export const updateUserSchema = createUserSchema.partial();
 
-export const userListQuery = z.object({
+/** ?page=2&limit=10 on list endpoints (both optional). */
+export const pageQuery = z.object({
+  page: z.coerce.number().int().min(1).max(100_000).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+});
+
+export const userListQuery = pageQuery.extend({
   role: z.enum(['student', 'lecturer', 'admin']).optional(),
 });
 

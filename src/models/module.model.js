@@ -6,24 +6,64 @@ const SELECT_WITH_LECTURER = `
   FROM modules m
   LEFT JOIN users u ON u.id = m.lecturer_id`;
 
-export const list = async () => {
-  const { rows } = await query(`${SELECT_WITH_LECTURER} ORDER BY m.code`);
-  return rows;
+/**
+ * One page of modules (optionally only one lecturer's) plus the total count.
+ * limit = null returns every row (Postgres treats LIMIT NULL as no limit).
+ */
+export const list = async ({ lecturerId = null, limit = null, offset = 0 } = {}) => {
+  const [{ rows }, { rows: count }] = await Promise.all([
+    query(
+      `${SELECT_WITH_LECTURER}
+       WHERE ($1::int IS NULL OR m.lecturer_id = $1)
+       ORDER BY m.code, m.id
+       LIMIT $2 OFFSET $3`,
+      [lecturerId, limit, offset],
+    ),
+    query('SELECT COUNT(*)::int AS total FROM modules WHERE ($1::int IS NULL OR lecturer_id = $1)', [lecturerId]),
+  ]);
+  return { rows, total: count[0].total };
 };
 
-/** Modules plus whether this student has already left feedback (and its id). */
-export const listForStudent = async (studentId) => {
+/** Ids of the modules a user may see reports for: all for admins, their own for lecturers. */
+export const idsVisibleTo = async ({ role, id }) => {
   const { rows } = await query(
-    `SELECT m.id, m.code, m.title, m.semester, m.is_open,
-            m.lecturer_id, u.name AS lecturer_name,
-            f.id AS feedback_id
-     FROM modules m
-     LEFT JOIN users u    ON u.id = m.lecturer_id
-     LEFT JOIN feedback f ON f.module_id = m.id AND f.student_id = $1
-     ORDER BY m.code`,
-    [studentId],
+    'SELECT id FROM modules WHERE $1 OR lecturer_id = $2 ORDER BY code',
+    [role === 'admin', id],
   );
-  return rows;
+  return rows.map((r) => r.id);
+};
+
+/**
+ * One page of modules for a student, with whether they already left feedback (and its id).
+ * Sorted by what needs doing: open without feedback first, then rated, then closed.
+ * `counts` covers every module, so the dashboard totals stay right on any page.
+ */
+export const listForStudent = async (studentId, { limit = null, offset = 0 } = {}) => {
+  const [{ rows }, { rows: counts }] = await Promise.all([
+    query(
+      `SELECT m.id, m.code, m.title, m.semester, m.is_open,
+              m.lecturer_id, u.name AS lecturer_name,
+              f.id AS feedback_id
+       FROM modules m
+       LEFT JOIN users u    ON u.id = m.lecturer_id
+       LEFT JOIN feedback f ON f.module_id = m.id AND f.student_id = $1
+       ORDER BY CASE WHEN m.is_open AND f.id IS NULL THEN 0 WHEN f.id IS NOT NULL THEN 1 ELSE 2 END,
+                m.code, m.id
+       LIMIT $2 OFFSET $3`,
+      [studentId, limit, offset],
+    ),
+    query(
+      `SELECT COUNT(*)::int                                          AS total,
+              COUNT(*) FILTER (WHERE m.is_open)::int                 AS open,
+              COUNT(f.id)::int                                       AS rated,
+              COUNT(*) FILTER (WHERE m.is_open AND f.id IS NULL)::int AS todo
+       FROM modules m
+       LEFT JOIN feedback f ON f.module_id = m.id AND f.student_id = $1`,
+      [studentId],
+    ),
+  ]);
+  const { total, ...rest } = counts[0];
+  return { rows, total, counts: rest };
 };
 
 export const findById = async (id) => {

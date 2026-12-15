@@ -209,6 +209,72 @@ export const mountHeaderUser = (user) => {
   );
 };
 
+/**
+ * Page controls for a server-paginated list: "Showing 11–20 of 23" and ‹ 1 2 3 ›.
+ * Shows the first and last page and the ones around the current page; gaps become "…".
+ * @param {{page: number, limit: number, total: number, totalPages: number}} pagination  from the API
+ * @param {(page: number) => void} onPage
+ * @param {string} label  names the list for screen readers, e.g. "Modules"
+ */
+export const pager = (pagination, onPage, label) => {
+  const { page, limit, total, totalPages } = pagination ?? {};
+  if (!total) return null;
+
+  const from = (page - 1) * limit + 1;
+  const to = Math.min(page * limit, total);
+  const go = (n) => () => n !== page && onPage(n);
+
+  const shown = [...new Set([1, page - 1, page, page + 1, totalPages])]
+    .filter((n) => n >= 1 && n <= totalPages)
+    .sort((a, b) => a - b);
+  const pages = shown.flatMap((n, i) => [
+    i > 0 && n - shown[i - 1] > 1 ? h('span', { class: 'c-pager__gap', 'aria-hidden': 'true' }, '…') : null,
+    h(
+      'button',
+      {
+        class: 'c-pager__btn',
+        type: 'button',
+        'aria-label': `Page ${n}`,
+        'aria-current': n === page ? 'page' : null,
+        onClick: go(n),
+      },
+      String(n),
+    ),
+  ]);
+
+  return h(
+    'nav',
+    { class: 'c-pager', 'aria-label': `${label} pages` },
+    h('p', { class: 'c-pager__info' }, `Showing ${from}–${to} of ${total}`),
+    h(
+      'div',
+      { class: 'c-pager__controls' },
+      h(
+        'button',
+        { class: 'c-pager__btn', type: 'button', 'aria-label': 'Previous page', disabled: page <= 1, onClick: go(page - 1) },
+        icon('chevron', 'c-pager__prev'),
+      ),
+      pages,
+      h(
+        'button',
+        { class: 'c-pager__btn', type: 'button', 'aria-label': 'Next page', disabled: page >= totalPages, onClick: go(page + 1) },
+        icon('chevron', 'c-pager__next'),
+      ),
+    ),
+  );
+};
+
+/** The element right after `el` that holds its pager (created the first time). */
+export const pagerSlot = (el) => {
+  if (!el.nextElementSibling?.matches('[data-pager]')) el.after(h('div', { 'data-pager': '' }));
+  return el.nextElementSibling;
+};
+
+/** After a page change, bring the top of the list back into view if it scrolled away. */
+export const scrollToList = (el) => {
+  if (el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 /** Read-only star display, e.g. 4.3 → ★★★★☆ */
 export const stars = (value) =>
   h(
