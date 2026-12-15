@@ -30,4 +30,11 @@ export const env = {
     .map((o) => o.trim())
     .filter(Boolean),
   studentEmailDomain: process.env.STUDENT_EMAIL_DOMAIN?.trim().toLowerCase() || null,
+  // Keep-alive ping (see src/jobs/keepAlive.js). Render sets RENDER_EXTERNAL_URL itself,
+  // so it switches on automatically there; set KEEP_ALIVE=false to turn it off.
+  keepAlive: {
+    enabled: !isTest && process.env.KEEP_ALIVE !== 'false',
+    url: process.env.KEEP_ALIVE_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim() || null,
+    minutes: Number(process.env.KEEP_ALIVE_MINUTES ?? 14),
+  },
 };

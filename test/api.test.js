@@ -446,3 +446,34 @@ describe('pagination (10 per page by default)', () => {
     assert.equal(other.status, 403);
   });
 });
+
+describe('keep-alive cron', () => {
+  test('GET /api/cron/keep-alive answers without auth and is never cached', async () => {
+    const res = await request(app).get('/api/cron/keep-alive');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.status, 'awake');
+    assert.equal(typeof res.body.uptimeSeconds, 'number');
+    assert.equal(res.headers['cache-control'], 'no-store');
+  });
+
+  test('the keep-alive timer pings the public URL and survives failures', async () => {
+    const { startKeepAlive } = await import('../src/jobs/keepAlive.js');
+    const calls = [];
+    const ok = startKeepAlive({
+      baseUrl: 'https://example.onrender.com',
+      fetchImpl: async (url) => (calls.push(url), { ok: true, status: 200 }),
+    });
+    assert.equal(await ok.ping(), true);
+    assert.deepEqual(calls, ['https://example.onrender.com/api/cron/keep-alive']);
+    ok.stop();
+
+    const failing = startKeepAlive({
+      baseUrl: 'https://example.onrender.com',
+      fetchImpl: async () => {
+        throw new Error('network down');
+      },
+    });
+    assert.equal(await failing.ping(), false, 'a failed ping is reported, not thrown');
+    failing.stop();
+  });
+});

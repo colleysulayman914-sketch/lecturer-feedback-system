@@ -62,8 +62,17 @@ const reportRoutes = Router()
   .get('/modules/:id', byId, paged, reports.moduleDetail)
   .get('/modules/:id/comments', byId, paged, reports.moduleComments);
 
+/* ---------- Cron ---------- */
+// Hit every 14 minutes by the keep-alive timer and the GitHub Actions cron so the free
+// Render instance doesn't sleep. Deliberately touches no database, so Neon can still idle.
+const cronRoutes = Router().get('/keep-alive', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ status: 'awake', uptimeSeconds: Math.round(process.uptime()), at: new Date().toISOString() });
+});
+
 export const apiRouter = Router()
   .get('/health', (_req, res) => res.json({ status: 'ok', ...status }))
+  .use('/cron', cronRoutes)
   .use('/auth', authRoutes)
   .use('/users', userRoutes)
   .use('/modules', moduleRoutes)

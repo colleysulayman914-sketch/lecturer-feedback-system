@@ -1,0 +1,22 @@
+# Backup for the API's own keep-alive timer (src/jobs/keepAlive.js): if the Render free
+# instance ever falls asleep, this wakes it up again. GitHub may run scheduled
+# workflows a few minutes late, so it complements the timer rather than replacing it.
+name: Keep the API awake
+
+on:
+  schedule:
+    - cron: '*/14 * * * *' # every 14 minutes (UTC)
+  workflow_dispatch: # "Run workflow" button for a manual ping
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the keep-alive endpoint
+        env:
+          API_URL: ${{ vars.API_URL || 'https://lecturer-feedback-system.onrender.com' }}
+        # A sleeping instance can take about a minute to wake, hence the long timeout and retries.
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 15 --retry-all-errors --max-time 90 "$API_URL/api/cron/keep-alive"

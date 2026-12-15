@@ -60,6 +60,7 @@ Lectern is a full-stack web app where **students log in and rate their lecturers
 ├── test/api.test.js         # integration tests
 ├── docs/lectern.postman_collection.json
 ├── docker-compose.yml       # local Postgres (+ test DB)
+├── .github/workflows/keep-alive.yml  # cron: pings the API every 14 minutes
 ├── render.yaml              # Render blueprint (API + Postgres)
 ├── public/vercel.json       # Vercel config (/api proxy to Render + security headers)
 └── netlify.toml             # Netlify alternative
@@ -138,6 +139,7 @@ Base URL: `/api`. Send JSON, and send `Authorization: Bearer <token>` on protect
 | PUT | `/users/:id` | admin | Update an account (optionally reset the password) |
 | DELETE | `/users/:id` | admin | Delete an account |
 | GET | `/health` | public | Health check |
+| GET | `/cron/keep-alive` | public | Keep-alive ping (no database access), called every 14 minutes |
 
 **Pagination:** list endpoints take `?page=1&limit=10` (both optional; `limit` is 1 to 100, default 10) and return the page plus
 `"pagination": { "page": 1, "limit": 10, "total": 23, "totalPages": 3 }`. A page past the end is empty, not an error.
@@ -164,6 +166,15 @@ Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 2. In Render, go to **New → Blueprint**, select the repo, and Render reads [`render.yaml`](render.yaml). This creates the web service and a free Postgres database, generates `JWT_SECRET`, and wires up `DATABASE_URL`.
 3. Tables are created automatically on first boot. To create the **first admin**, edit the name, email and password in [`docs/seed-admin.sql`](docs/seed-admin.sql) and run it in your database's SQL editor (e.g. Neon). Running it again does nothing. That admin then adds lecturers, students and modules from the dashboard.
 4. Your app is live at `https://<service>.onrender.com`. Express also serves the frontend there.
+
+### Keeping the free API awake
+
+Render's free plan puts the API to sleep after 15 minutes without requests, and the next visitor then waits up to a minute. Two things ping `GET /api/cron/keep-alive` every 14 minutes to prevent that:
+
+1. **The API itself** ([`src/jobs/keepAlive.js`](src/jobs/keepAlive.js)). On Render it reads its public URL from `RENDER_EXTERNAL_URL` and starts automatically. Set `KEEP_ALIVE=false` to turn it off.
+2. **A GitHub Actions cron** ([`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml)) as a backup that also wakes the API if it ever fell asleep. Run it by hand from the repo's **Actions** tab. GitHub can start scheduled runs a few minutes late, and pauses them after 60 days without commits.
+
+The endpoint never touches the database, so the Neon database can still pause when nobody is using the app. An instance that never sleeps uses about 744 of Render's 750 free hours a month, so keep only one free service awake per Render account.
 
 ### Frontend on Vercel
 
@@ -192,7 +203,7 @@ docker compose up -d
 npm test
 ```
 
-33 integration tests cover registration and login, hashing, role permissions, module CRUD, the feedback rules (one per module, 1 to 5 range, closed modules, ownership), anonymity of reports, and admin user management.
+46 integration tests cover registration and login, hashing, role permissions, module CRUD, the feedback rules (one per module, 1 to 5 range, closed modules, ownership), anonymity of reports, admin user management, pagination and the keep-alive cron.
 
 ## Possible improvements
 
