@@ -462,15 +462,6 @@ textarea.c-input {
   color: var(--color-muted);
 }
 
-.c-auth__demo {
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-blue-50);
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
-
 /* Two fields side by side (password + confirm); stacks on narrow screens */
 .c-auth__row {
   display: grid;
@@ -499,17 +490,6 @@ textarea.c-input {
 
 .c-auth__card .c-btn--lg {
   min-height: 46px;
-}
-
-.c-auth__demo summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.c-auth__demo ul {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-4);
 }
 
 /* ========== #HERO (landing) ========== */

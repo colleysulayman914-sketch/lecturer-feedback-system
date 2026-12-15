@@ -55,7 +55,7 @@ Lectern is a full-stack web app where **students log in and rate their lecturers
 │   ├── models/              # SQL queries (always parameterised)
 │   ├── routes/index.js      # all REST routes
 │   ├── validators/          # zod schemas
-│   ├── db/                  # schema.sql, init.js, seed.js
+│   ├── db/                  # schema.sql, init.js
 │   └── utils/               # logger, HttpError
 ├── test/api.test.js         # integration tests
 ├── docs/lectern.postman_collection.json
@@ -74,19 +74,20 @@ git clone <your-repo-url> lectern && cd lectern
 npm install
 cp .env.example .env          # then set JWT_SECRET to a long random string
 docker compose up -d          # Postgres on localhost:5433 (dev + test databases)
-npm run db:seed               # creates tables and demo data
+npm run db:init               # creates the tables
 npm run dev                   # http://localhost:4000
 ```
 
-### Demo accounts (after seeding)
+### First admin account
 
-All demo accounts use the password `Password123!`.
+The database starts empty. Students can sign up themselves, but lecturers and admins are created by an admin,
+so create the first admin once: edit the name, email and password in [`docs/seed-admin.sql`](docs/seed-admin.sql), then run it:
 
-| Role | Email |
-| --- | --- |
-| Student | `sam@uni.test` (no feedback yet), `lina@uni.test`, `tomas@uni.test`, `mei@uni.test` |
-| Lecturer | `g.hopper@uni.test`, `a.turing@uni.test`, `k.johnson@uni.test` |
-| Admin | `admin@uni.test` |
+```bash
+docker compose exec -T db psql -U feedback -d feedback < docs/seed-admin.sql
+```
+
+Log in with that account and add lecturers, students and modules from the admin dashboard.
 
 ### Scripts
 
@@ -95,8 +96,7 @@ All demo accounts use the password `Password123!`.
 | `npm run dev` | Start with auto-reload (nodemon) |
 | `npm start` | Start in production mode |
 | `npm run db:init` | Create tables if missing (`-- --reset` drops them first) |
-| `npm run db:seed` | **Reset** the database and load demo data |
-| `npm run db:seed:add` | Add any missing demo data without deleting anything (safe on a live DB) |
+| `npm run db:reset` | **Drop** all tables and recreate them empty |
 | `npm test` | Run the integration tests against `TEST_DATABASE_URL` |
 
 ### Environment variables
@@ -162,7 +162,7 @@ Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 
 1. Push this repo to GitHub.
 2. In Render, go to **New → Blueprint**, select the repo, and Render reads [`render.yaml`](render.yaml). This creates the web service and a free Postgres database, generates `JWT_SECRET`, and wires up `DATABASE_URL`.
-3. Tables are created automatically on first boot. To create the **first admin**, edit the name, email and password in [`docs/seed-admin.sql`](docs/seed-admin.sql) and run it in your database's SQL editor (e.g. Neon). Running it again does nothing. That admin then adds lecturers, students and modules from the dashboard. (For a demo instead, set `SEED_DEMO=true` to add the demo accounts, modules and feedback on startup; existing rows are never changed or deleted.)
+3. Tables are created automatically on first boot. To create the **first admin**, edit the name, email and password in [`docs/seed-admin.sql`](docs/seed-admin.sql) and run it in your database's SQL editor (e.g. Neon). Running it again does nothing. That admin then adds lecturers, students and modules from the dashboard.
 4. Your app is live at `https://<service>.onrender.com`. Express also serves the frontend there.
 
 ### Frontend on Vercel

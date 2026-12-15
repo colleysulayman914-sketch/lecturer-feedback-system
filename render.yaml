@@ -21,10 +21,6 @@ services:
         value: "false"
       - key: JWT_SECRET
         generateValue: true
-      # Loads demo accounts/modules on first boot if the database is empty (free plan has no shell).
-      # "true" adds the demo accounts, modules and feedback on startup. Off for real use.
-      - key: SEED_DEMO
-        value: "false"
       - key: JWT_EXPIRES_IN
         value: 8h
       # Add your Netlify URL here only if you call the API directly instead of via the Netlify proxy.
