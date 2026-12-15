@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { h, qs, render, toast, showError, withBusy, greeting, formatDate } from '../dom.js';
-import { requireRole } from '../session.js';
+import { requireRole, updateStoredUser } from '../session.js';
 import { mountHeaderUser, watchHeaderScroll, confirmDialog, actionMenu, pager, pagerSlot, scrollToList } from '../components.js';
 import { loadReport } from '../reports.js';
 
@@ -268,6 +268,10 @@ const openUserDialog = (person = null) => {
     userForm.elements.email.value = person.email;
     userForm.elements.role.value = person.role;
   }
+  // The API won't let you remove your own admin role, so don't offer it.
+  const isSelf = person?.id === user.id;
+  userForm.elements.role.disabled = isSelf;
+  qs('#u-role-hint').hidden = !isSelf;
   userDialog.showModal();
 };
 
@@ -284,9 +288,11 @@ userForm.addEventListener('submit', async (event) => {
     return;
   }
   try {
-    await withBusy(qs('button[type=submit]', event.currentTarget), () =>
+    const saved = await withBusy(qs('button[type=submit]', event.currentTarget), () =>
       editing ? api.updateUser(editing.id, payload) : api.createUser(payload),
     );
+    // Edited your own account: refresh the stored session and the header too.
+    if (editing?.id === user.id) showCurrentUser(saved.user);
     userDialog.close();
     toast(editing ? 'Account updated' : 'Account created');
     loadUsers();
@@ -320,11 +326,22 @@ const deleteUser = async (person) => {
 
 qs('[data-add-user]').addEventListener('click', () => openUserDialog());
 
+/* ---------- Current user (header + greeting) ---------- */
+
+/** Show who is signed in; after a self-edit, also save the new details in the session. */
+function showCurrentUser(updated) {
+  if (updated !== user) {
+    Object.assign(user, updated);
+    updateStoredUser(user);
+  }
+  mountHeaderUser(user);
+  qs('[data-greeting]').textContent = `${greeting()}, ${user.name.split(' ')[0]}`;
+}
+
 /* ---------- Boot ---------- */
 
 if (user) {
   watchHeaderScroll();
-  mountHeaderUser(user);
-  qs('[data-greeting]').textContent = `${greeting()}, ${user.name.split(' ')[0]}`;
+  showCurrentUser(user);
   loadOverview();
 }

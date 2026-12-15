@@ -294,6 +294,32 @@ describe('users (admin) and cleanup', () => {
     assert.equal(res.status, 403);
   });
 
+  test('admin can update their own name, email and password', async () => {
+    const res = await request(app)
+      .put(`/api/users/${ids.admin}`)
+      .set(auth('admin'))
+      .send({ name: 'Admin Renamed', email: 'Admin.Renamed@test.io', role: 'admin', password: 'NewPassword456!' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.user.name, 'Admin Renamed');
+    assert.equal(res.body.user.email, 'admin.renamed@test.io');
+
+    // The existing token keeps working, and the new details log in.
+    assert.equal((await request(app).get('/api/auth/me').set(auth('admin'))).body.user.name, 'Admin Renamed');
+    const login = await request(app).post('/api/auth/login').send({ email: 'admin.renamed@test.io', password: 'NewPassword456!' });
+    assert.equal(login.status, 200);
+
+    // Put things back for the tests that follow.
+    await request(app)
+      .put(`/api/users/${ids.admin}`)
+      .set(auth('admin'))
+      .send({ name: 'Admin', email: 'admin@test.io', password: PASSWORD });
+  });
+
+  test('admin cannot remove their own admin role', async () => {
+    const res = await request(app).put(`/api/users/${ids.admin}`).set(auth('admin')).send({ role: 'student' });
+    assert.equal(res.status, 400);
+  });
+
   test('admin cannot delete themselves', async () => {
     const res = await request(app).delete(`/api/users/${ids.admin}`).set(auth('admin'));
     assert.equal(res.status, 400);
