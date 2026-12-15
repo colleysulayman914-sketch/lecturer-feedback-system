@@ -21,7 +21,7 @@ const createDetailDialog = () => {
   const body = h('div', { class: 'c-dialog__body' });
   const dialog = h(
     'dialog',
-    { class: 'c-dialog', 'aria-label': 'Module report' },
+    { class: 'c-dialog c-dialog--xl', 'aria-label': 'Module report' },
     h(
       'div',
       { class: 'c-dialog__head' },
@@ -52,10 +52,12 @@ const openDetail = async (moduleId) => {
       detail.body,
       stats.responses
         ? [
-            h('h3', { class: 'c-section-title u-mt-0' }, 'Average per criterion'),
-            criteriaBars(stats),
-            h('h3', { class: 'c-section-title' }, 'Overall score distribution'),
-            distributionBars(distribution),
+            h(
+              'div',
+              { class: 'c-report-grid' },
+              h('section', {}, h('h3', { class: 'c-section-title u-mt-0' }, 'Average per criterion'), criteriaBars(stats)),
+              h('section', {}, h('h3', { class: 'c-section-title' }, 'Overall score distribution'), distributionBars(distribution)),
+            ),
             h('h3', { class: 'c-section-title' }, `Comments (${pagination.total})`),
             commentsSection(moduleId, comments, pagination),
           ]

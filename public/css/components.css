@@ -960,8 +960,9 @@ textarea.c-input {
 /* ========== #DIALOG ========== */
 
 .c-dialog {
-  width: min(560px, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
+  width: min(720px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 1.5rem);
+  scrollbar-width: thin; /* only appears if a screen is too short for the content */
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
@@ -1034,6 +1035,69 @@ textarea.c-input {
 
 .c-dialog--sm {
   width: min(420px, calc(100vw - 2rem));
+}
+
+/* Wide dialogs whose content is laid out in two columns */
+.c-dialog--wide {
+  width: min(880px, calc(100vw - 2rem));
+}
+
+.c-dialog--xl {
+  width: min(960px, calc(100vw - 2rem));
+}
+
+/* Two form fields side by side inside a dialog; stacks on narrow screens */
+.c-form-row {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .c-form-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* Feedback form: the five criteria in two columns ("Overall" spans both) */
+@media (min-width: 760px) {
+  .c-ratings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-6);
+  }
+
+  .c-ratings > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Same shape in every cell: description, then the stars underneath */
+  .c-ratings .c-rating__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.c-dialog textarea.c-input {
+  min-height: 88px;
+}
+
+/* Report dialog: averages and distribution side by side, comments in two columns */
+@media (min-width: 860px) {
+  .c-report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  .c-report-grid .c-section-title {
+    margin-top: 0;
+  }
+
+  .c-dialog .c-comments {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
 }
 
 /* Confirmation modal (confirmDialog in components.js) */

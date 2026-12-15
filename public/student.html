@@ -34,7 +34,7 @@
       <div class="o-grid" data-modules aria-live="polite"></div>
     </main>
 
-    <dialog class="c-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+    <dialog class="c-dialog c-dialog--wide" id="feedback-dialog" aria-labelledby="feedback-title">
       <form id="feedback-form" method="dialog" novalidate>
         <div class="c-dialog__head">
           <div>
@@ -45,8 +45,8 @@
         </div>
         <div class="c-dialog__body">
           <p class="c-alert" role="alert" hidden data-alert></p>
-          <div data-ratings></div>
-          <div class="c-field u-mt-6">
+          <div class="c-ratings" data-ratings></div>
+          <div class="c-field u-mt-4">
             <label class="c-field__label" for="comment">Comment <span class="u-muted">(optional)</span></label>
             <textarea
               class="c-input"

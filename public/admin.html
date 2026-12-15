@@ -107,17 +107,19 @@
         </div>
         <div class="c-dialog__body o-stack">
           <p class="c-alert" role="alert" hidden data-alert></p>
-          <div class="c-field">
-            <label class="c-field__label" for="m-code">Module code</label>
-            <input class="c-input" id="m-code" name="code" required maxlength="20" placeholder="e.g. WEB201" />
+          <div class="c-form-row">
+            <div class="c-field">
+              <label class="c-field__label" for="m-code">Module code</label>
+              <input class="c-input" id="m-code" name="code" required maxlength="20" placeholder="e.g. WEB201" />
+            </div>
+            <div class="c-field">
+              <label class="c-field__label" for="m-semester">Semester <span class="u-muted">(optional)</span></label>
+              <input class="c-input" id="m-semester" name="semester" maxlength="40" placeholder="e.g. Fall 2026" />
+            </div>
           </div>
           <div class="c-field">
             <label class="c-field__label" for="m-title">Title</label>
             <input class="c-input" id="m-title" name="title" required maxlength="150" />
-          </div>
-          <div class="c-field">
-            <label class="c-field__label" for="m-semester">Semester <span class="u-muted">(optional)</span></label>
-            <input class="c-input" id="m-semester" name="semester" maxlength="40" placeholder="e.g. Fall 2026" />
           </div>
           <div class="c-field">
             <label class="c-field__label" for="m-lecturer">Lecturer</label>
@@ -144,27 +146,31 @@
         </div>
         <div class="c-dialog__body o-stack">
           <p class="c-alert" role="alert" hidden data-alert></p>
-          <div class="c-field">
-            <label class="c-field__label" for="u-name">Full name</label>
-            <input class="c-input" id="u-name" name="name" required maxlength="100" />
+          <div class="c-form-row">
+            <div class="c-field">
+              <label class="c-field__label" for="u-name">Full name</label>
+              <input class="c-input" id="u-name" name="name" required maxlength="100" />
+            </div>
+            <div class="c-field">
+              <label class="c-field__label" for="u-email">Email</label>
+              <input class="c-input" id="u-email" name="email" type="email" required />
+            </div>
           </div>
-          <div class="c-field">
-            <label class="c-field__label" for="u-email">Email</label>
-            <input class="c-input" id="u-email" name="email" type="email" required />
-          </div>
-          <div class="c-field">
-            <label class="c-field__label" for="u-role">Role</label>
-            <select class="c-input" id="u-role" name="role" aria-describedby="u-role-hint">
-              <option value="lecturer">Lecturer</option>
-              <option value="student">Student</option>
-              <option value="admin">Admin</option>
-            </select>
-            <p class="c-field__hint" id="u-role-hint" hidden>You can't change your own role.</p>
-          </div>
-          <div class="c-field">
-            <label class="c-field__label" for="u-password" data-password-label>Password</label>
-            <input class="c-input" id="u-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" />
-            <span class="c-field__hint" data-password-hint>At least 8 characters.</span>
+          <div class="c-form-row">
+            <div class="c-field">
+              <label class="c-field__label" for="u-role">Role</label>
+              <select class="c-input" id="u-role" name="role" aria-describedby="u-role-hint">
+                <option value="lecturer">Lecturer</option>
+                <option value="student">Student</option>
+                <option value="admin">Admin</option>
+              </select>
+              <p class="c-field__hint" id="u-role-hint" hidden>You can't change your own role.</p>
+            </div>
+            <div class="c-field">
+              <label class="c-field__label" for="u-password" data-password-label>Password</label>
+              <input class="c-input" id="u-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" />
+              <span class="c-field__hint" data-password-hint>At least 8 characters.</span>
+            </div>
           </div>
         </div>
         <div class="c-dialog__foot">
