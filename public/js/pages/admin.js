@@ -49,15 +49,18 @@ const wireDialog = (dialog) => {
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
 };
 
-/** One ⋮ button per row that opens an Edit / Delete menu. `name` labels it, e.g. "Actions for WEB201". */
+/**
+ * One ⋮ button per row that opens an Edit / Delete menu. `name` labels it, e.g. "Actions for WEB201".
+ * Pass onDelete = null to leave Delete out (your own account).
+ */
 const actionButtons = (name, onEdit, onDelete) =>
   h(
     'td',
     { class: 'c-table__actions' },
     actionMenu(`Actions for ${name}`, [
       { label: 'Edit', icon: 'edit', onSelect: onEdit },
-      { label: 'Delete', icon: 'trash', onSelect: onDelete, danger: true },
-    ]),
+      onDelete && { label: 'Delete', icon: 'trash', onSelect: onDelete, danger: true },
+    ].filter(Boolean)),
   );
 
 const emptyRow = (cols, text) => h('tr', {}, h('td', { colspan: cols, class: 'u-muted' }, text));
@@ -236,7 +239,8 @@ const loadUsers = async (page = state.userPage) => {
               actionButtons(
                 u.name,
                 () => openUserDialog(u),
-                () => deleteUser(u),
+                // You can't delete your own account (the API refuses too).
+                u.id === user.id ? null : () => deleteUser(u),
               ),
             ),
           )

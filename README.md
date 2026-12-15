@@ -162,7 +162,7 @@ Errors are always JSON: `{ "error": "message", "details"?: [...] }`.
 
 1. Push this repo to GitHub.
 2. In Render, go to **New → Blueprint**, select the repo, and Render reads [`render.yaml`](render.yaml). This creates the web service and a free Postgres database, generates `JWT_SECRET`, and wires up `DATABASE_URL`.
-3. Tables are created automatically on first boot. With `SEED_DEMO=true` (set in `render.yaml`), any missing demo accounts, modules and feedback are **added** on startup. Existing rows are never changed or deleted. The free plan has no Shell, so this replaces `npm run db:seed`.
+3. Tables are created automatically on first boot. To create the **first admin**, edit the name, email and password in [`docs/seed-admin.sql`](docs/seed-admin.sql) and run it in your database's SQL editor (e.g. Neon). Running it again does nothing. That admin then adds lecturers, students and modules from the dashboard. (For a demo instead, set `SEED_DEMO=true` to add the demo accounts, modules and feedback on startup; existing rows are never changed or deleted.)
 4. Your app is live at `https://<service>.onrender.com`. Express also serves the frontend there.
 
 ### Frontend on Vercel
