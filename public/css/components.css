@@ -77,9 +77,52 @@
   color: var(--color-muted);
 }
 
+/* Avatar + name button that opens the account menu */
+.c-account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.c-account:hover,
+.c-account[aria-expanded='true'] {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+
+.c-account:focus-visible {
+  outline: 2px solid var(--color-blue-600);
+  outline-offset: 2px;
+}
+
+.c-account .c-header__user-name {
+  display: grid;
+  line-height: 1.25;
+}
+
+.c-account__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+  transition: transform 0.15s;
+}
+
+.c-account[aria-expanded='true'] .c-account__chevron {
+  transform: rotate(180deg);
+}
+
 @media (max-width: 600px) {
   .c-header__link--hide-sm,
-  .c-header__user-name {
+  .c-account .c-header__user-name {
     display: none;
   }
 }
@@ -1089,6 +1132,28 @@ textarea.c-input {
   background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: 0 12px 32px rgb(11 26 51 / 0.14);
+}
+
+/* Who is signed in, at the top of the account menu */
+.c-menu__header {
+  display: grid;
+  gap: 2px;
+  min-width: 13rem;
+  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+}
+
+.c-menu__header span {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.c-menu__header .c-menu__role {
+  justify-self: start;
+  margin-top: var(--space-1);
 }
 
 .c-menu__item {

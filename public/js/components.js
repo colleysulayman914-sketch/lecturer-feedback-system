@@ -82,28 +82,33 @@ const confirmLogout = async () => {
 let menuCount = 0;
 
 /**
- * "More" (⋮) button that opens a small menu of row actions.
+ * A button that opens a small menu (the ⋮ row menu and the header account menu).
  * Built on the native Popover API: it sits in the top layer (never clipped by a
  * scrolling table) and closes on Esc or a click outside for free.
- * @param {string} label  accessible name, e.g. "Actions for WEB201"
- * @param {{label: string, icon: string, onSelect: Function, danger?: boolean}[]} items
+ * @param {object} options
+ * @param {string} options.label         accessible name, e.g. "Actions for WEB201"
+ * @param {Node|Node[]} options.content  what the button shows (an icon, an avatar…)
+ * @param {string} [options.triggerClass]
+ * @param {Node} [options.header]        non-interactive block at the top of the menu
+ * @param {boolean} [options.tooltip]    show `label` as a hover tooltip
+ * @param {{label: string, icon: string, onSelect: Function, danger?: boolean}[]} options.items
  */
-export const actionMenu = (label, items) => {
+export const menuButton = ({ label, content, triggerClass = '', header = null, tooltip = false, items }) => {
   const id = `menu-${(menuCount += 1)}`;
 
   const trigger = h(
     'button',
     {
-      class: 'c-btn c-btn--icon c-btn--ghost',
+      class: triggerClass,
       type: 'button',
       'aria-label': label,
-      title: label,
+      title: tooltip ? label : null,
       'aria-haspopup': 'menu',
       'aria-expanded': 'false',
       'aria-controls': id,
       popovertarget: id,
     },
-    icon('more'),
+    content,
   );
 
   const menuItems = items.map((item) =>
@@ -124,7 +129,7 @@ export const actionMenu = (label, items) => {
     ),
   );
 
-  const menu = h('div', { class: 'c-menu', id, role: 'menu', popover: 'auto', 'aria-label': label }, menuItems);
+  const menu = h('div', { class: 'c-menu', id, role: 'menu', popover: 'auto', 'aria-label': label }, header, menuItems);
 
   // Place the menu under the button, right-aligned; flip above if there is no room below.
   const place = () => {
@@ -169,20 +174,38 @@ export const actionMenu = (label, items) => {
   return h('div', { class: 'c-menu-wrap' }, trigger, menu);
 };
 
-/** Fill the header's user area with avatar, name and a logout button. */
+/** ⋮ button with row actions, e.g. Edit / Delete in the admin tables. */
+export const actionMenu = (label, items) =>
+  menuButton({ label, items, tooltip: true, content: icon('more'), triggerClass: 'c-btn c-btn--icon c-btn--ghost' });
+
+/** Header account menu: the avatar opens a menu with who is signed in and Log out. */
 export const mountHeaderUser = (user) => {
   const slot = qs('[data-header-user]');
   if (!slot) return;
+  const role = user.role[0].toUpperCase() + user.role.slice(1);
   slot.replaceChildren(
-    h('span', { class: 'c-avatar', 'aria-hidden': 'true' }, initials(user.name)),
-    h(
-      'span',
-      { class: 'c-header__user-name' },
-      h('strong', {}, user.name),
-      h('br'),
-      h('span', { class: 'c-header__role' }, user.role[0].toUpperCase() + user.role.slice(1)),
-    ),
-    h('button', { class: 'c-btn c-btn--ghost c-btn--sm', type: 'button', onClick: confirmLogout }, 'Log out'),
+    menuButton({
+      label: `Account menu for ${user.name}`,
+      triggerClass: 'c-account',
+      content: [
+        h('span', { class: 'c-avatar', 'aria-hidden': 'true' }, initials(user.name)),
+        h(
+          'span',
+          { class: 'c-header__user-name', 'aria-hidden': 'true' },
+          h('strong', {}, user.name),
+          h('span', { class: 'c-header__role' }, role),
+        ),
+        icon('chevron', 'c-account__chevron'),
+      ],
+      header: h(
+        'div',
+        { class: 'c-menu__header' },
+        h('strong', {}, user.name),
+        user.email ? h('span', {}, user.email) : null,
+        h('span', { class: 'c-chip c-menu__role' }, role),
+      ),
+      items: [{ label: 'Log out', icon: 'logout', onSelect: confirmLogout, danger: true }],
+    }),
   );
 };
 
